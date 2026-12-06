@@ -1,0 +1,10 @@
+name: XyloraEmotes
+main: wtf.xylora.emotes.XyloraEmotes
+version: '1.0.0'
+api-version: '1.21'
+depend: [RPEngine]
+softdepend: [XyloraGameHub]
+commands:
+  emotes:
+    description: Help with Xylora's animated emote wheel.
+    usage: /emotes

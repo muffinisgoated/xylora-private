@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>geforce now</title>
+  <script src="/storage/browser/scramjet.all.js?v=947bc65-url1"></script>
+  <script type="module">
+      import * as BareMux from "/storage/browser/index.mjs";
+      window.BareMux = BareMux;
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #status {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      gap: 16px;
+      padding: 24px;
+      color: #eee;
+      background: #000;
+      font: 16px system-ui, sans-serif;
+      text-align: center;
+    }
+    #status[hidden], #retry[hidden], #exit-fullscreen[hidden] { display: none; }
+    #retry { padding: 10px 20px; cursor: pointer; }
+    #game-controls {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      max-width: 290px;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #eee;
+      font: 12px system-ui, sans-serif;
+    }
+    #game-controls button { padding: 6px 10px; cursor: pointer; }
+    #escape-status { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <iframe id="frame" title="GeForce NOW" allow="autoplay; fullscreen; gamepad; microphone; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  <div id="status" role="status">
+    <p id="message">Connecting to GeForce NOW...</p>
+    <button id="retry" hidden onclick="location.reload()">Retry</button>
+  </div>
+  <div id="game-controls">
+    <button id="lock-escape" type="button">Fullscreen + lock Esc</button>
+    <button id="exit-fullscreen" type="button" hidden>Exit fullscreen</button>
+    <p id="escape-status" role="status">Lock Esc to use the in-game menu. Hold Esc for 2 seconds to exit fullscreen.</p>
+  </div>
+  <script>
+    const TARGET_URL = "https://play.geforcenow.com";
+    const WISP_URL = (() => { try { const c = localStorage.getItem("customWisp"); if (c && /^wss?:\/\//i.test(c)) return c; } catch {} return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/"; })();
+    const BASE_PATH = "/";
+
+    async function registerBrowserWorker(workerUrl) {
+      const current = await navigator.serviceWorker.getRegistration(BASE_PATH);
+      if (current?.active?.scriptURL === workerUrl && current.active.state === "activated") {
+        current.update().catch(error => console.warn("Browser service worker update failed:", error));
+        return current;
+      }
+      let timeout;
+      try {
+        return await Promise.race([
+          navigator.serviceWorker.register(workerUrl, {
+            scope: BASE_PATH,
+            updateViaCache: "none"
+          }),
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error("Timed out registering the browser service worker. Reload to retry.")), 15000);
+          })
+        ]);
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function waitForWorker(registration, expectedUrl) {
+      const worker = [registration.active, registration.installing, registration.waiting]
+        .find(candidate => candidate?.scriptURL === expectedUrl);
+      if (!worker) throw new Error("Browser service worker did not start.");
+      if (worker.state !== "activated") {
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            worker.removeEventListener("statechange", check);
+            reject(new Error("Timed out waiting for the browser service worker."));
+          }, 15000);
+          function check() {
+            if (worker.state !== "activated" && worker.state !== "redundant") return;
+            clearTimeout(timeout);
+            worker.removeEventListener("statechange", check);
+            if (worker.state === "activated") resolve();
+            else reject(new Error("Browser service worker failed to activate."));
+          }
+          worker.addEventListener("statechange", check);
+          check();
+        });
+      }
+    }
+
+    async function init() {
+      await new Promise((res, rej) => {
+        let tries = 0;
+        const check = () => {
+          if (typeof $scramjetLoadController !== 'undefined') return res();
+          if (++tries > 50) return rej(new Error("scramjet failed to load"));
+          setTimeout(check, 100);
+        };
+        check();
+      });
+
+      const { ScramjetController } = $scramjetLoadController();
+      const scramjet = new ScramjetController({
+        prefix: BASE_PATH + "scramjet/",
+        files: {
+          wasm: "/storage/browser/scramjet.wasm.wasm",
+          all:  "/storage/browser/scramjet.all.js?v=947bc65-url1",
+          sync: "/storage/browser/scramjet.sync.js"
+        }
+      });
+      await scramjet.init();
+
+      await new Promise((res, rej) => {
+        let tries = 0;
+        const check = () => {
+          if (window.BareMux) return res();
+          if (++tries > 50) return rej(new Error("BareMux failed to load"));
+          setTimeout(check, 100);
+        };
+        check();
+      });
+
+      const conn = new window.BareMux.BareMuxConnection(BASE_PATH + "bareworker.js");
+      await conn.setTransport(
+        "/storage/browser/libcurl-transport.mjs?v=2",
+        [{ wisp: WISP_URL }]
+      );
+
+      if (!('serviceWorker' in navigator)) throw new Error("A secure connection with service worker support is required.");
+      const workerUrl = new URL(BASE_PATH + "sw.js?v=2", location.href).href;
+      const registration = await registerBrowserWorker(workerUrl);
+      await waitForWorker(registration, workerUrl);
+
+      const proxyFrame = scramjet.createFrame(document.getElementById('frame'));
+      proxyFrame.go(TARGET_URL);
+    }
+
+    init().catch(error => {
+      console.error("GeForce NOW initialization failed:", error);
+      document.getElementById("message").textContent = "Could not load GeForce NOW: " + error.message;
+      document.getElementById("retry").hidden = false;
+    });
+  </script>
+  <script>
+    const frame = document.getElementById('frame');
+
+    frame.onload = () => {
+      if (!frame.getAttribute("src")) return;
+      document.getElementById("status").hidden = true;
+      frame.contentDocument?.addEventListener('keydown', e => {
+        document.dispatchEvent(new KeyboardEvent('keydown', {
+          key: e.key,
+          code: e.code,
+          shiftKey: e.shiftKey,
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          bubbles: true
+        }));
+      });
+    };
+  </script>
+  <script>
+    (() => {
+      const lockButton = document.getElementById("lock-escape");
+      const exitButton = document.getElementById("exit-fullscreen");
+      const message = document.getElementById("escape-status");
+      const game = document.getElementById("frame");
+      let host;
+      try {
+        host = window.top;
+        void host.document;
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+        console.warn("GeForce NOW keyboard lock needs same-origin top-level access:", error);
+        message.textContent = "Open GeForce NOW directly or inside Xylora to lock Esc.";
+        lockButton.disabled = true;
+        return;
+      }
+
+      // Keyboard Lock must belong to the top-level window, even when the app is embedded.
+      const keyboard = host.navigator.keyboard;
+      let locked = false;
+      let pending = null;
+      let disposed = false;
+      const supported = typeof keyboard?.lock === "function";
+
+      function gameIsFullscreen() {
+        if (document.fullscreenElement) return true;
+        if (!host.document.fullscreenElement || window === host) return false;
+        let child = window;
+        while (child.parent !== host) child = child.parent;
+        return host.document.fullscreenElement.contains(child.frameElement);
+      }
+
+      function unlockEscape() {
+        if (locked || pending) keyboard.unlock();
+        locked = false;
+        lockButton.disabled = false;
+        lockButton.textContent = supported ? "Fullscreen + lock Esc" : "Fullscreen";
+        exitButton.hidden = true;
+      }
+
+      function lockEscape() {
+        if (!supported || locked || disposed || !gameIsFullscreen()) return;
+        if (pending) return pending;
+        lockButton.disabled = true;
+        pending = (async () => {
+          try {
+            await keyboard.lock(["Escape"]);
+            if (disposed || !gameIsFullscreen()) {
+              keyboard.unlock();
+              return;
+            }
+            locked = true;
+            lockButton.textContent = "Esc locked";
+            message.textContent = "Esc goes to the game. Hold Esc for 2 seconds to exit fullscreen.";
+          } catch (error) {
+            console.warn("GeForce NOW Escape lock failed:", error);
+            if (!disposed && gameIsFullscreen()) {
+              message.textContent = "Could not lock Esc: " + error.message + " Allow keyboard lock in your browser, then retry.";
+            }
+          } finally {
+            pending = null;
+            lockButton.disabled = locked;
+          }
+        })();
+        return pending;
+      }
+
+      function fullscreenChanged() {
+        if (!gameIsFullscreen()) {
+          unlockEscape();
+          if (supported) message.textContent = "Lock Esc to use the in-game menu. Hold Esc for 2 seconds to exit fullscreen.";
+          return;
+        }
+        exitButton.hidden = false;
+        if (!locked) lockButton.textContent = supported ? "Lock Esc" : "Fullscreen";
+        lockEscape();
+      }
+
+      lockButton.addEventListener("click", async () => {
+        try {
+          if (!gameIsFullscreen()) await document.documentElement.requestFullscreen();
+          await lockEscape();
+          if (!disposed) game.focus();
+        } catch (error) {
+          console.warn("GeForce NOW fullscreen failed:", error);
+          message.textContent = "Could not enter fullscreen: " + error.message;
+        }
+      });
+      exitButton.addEventListener("click", async () => {
+        try {
+          await host.document.exitFullscreen();
+        } catch (error) {
+          console.warn("GeForce NOW fullscreen exit failed:", error);
+          message.textContent = "Could not exit fullscreen: " + error.message + " Hold Esc for 2 seconds instead.";
+        }
+      });
+      host.document.addEventListener("fullscreenchange", fullscreenChanged);
+      if (host.document !== document) document.addEventListener("fullscreenchange", fullscreenChanged);
+      window.addEventListener("pagehide", () => {
+        disposed = true;
+        unlockEscape();
+        host.document.removeEventListener("fullscreenchange", fullscreenChanged);
+        if (host.document !== document) document.removeEventListener("fullscreenchange", fullscreenChanged);
+      });
+      window.addEventListener("pageshow", event => {
+        if (!event.persisted) return;
+        disposed = false;
+        host.document.addEventListener("fullscreenchange", fullscreenChanged);
+        if (host.document !== document) document.addEventListener("fullscreenchange", fullscreenChanged);
+        fullscreenChanged();
+      });
+
+      if (!supported) {
+        lockButton.textContent = "Fullscreen";
+        message.textContent = "Esc locking is not supported by this browser. Try desktop Chrome or Edge.";
+      }
+      fullscreenChanged();
+    })();
+  </script>
+  <script src="/storage/js/new.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>loading...</title>
+    <link rel="icon" type="image/png" href="images/other/pinkdino.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #070c0a;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url("/images/themes/totoro-background.png") center/cover no-repeat;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            text-align: center;
+            transform: translateY(-2vh);
+        }
+
+        .logo {
+            font-size: 46px;
+            color: #e8f2ee;
+            letter-spacing: 2px;
+            text-transform: lowercase;
+            text-shadow: 0 0 20px rgba(95,174,135,0.25);
+        }
+
+        .logo em {
+            font-style: normal;
+            color: #5fae87;
+        }
+
+        .bar-wrap {
+            width: 320px;
+            height: 10px;
+            background: rgba(95,174,135,0.15);
+            border-radius: 999px;
+            position: relative;
+        }
+
+        #loading-bar {
+            height: 100%;
+            width: 0%;
+            background: #5fae87;
+            border-radius: 999px;
+            transition: width 0.05s linear;
+            box-shadow: 0 0 12px rgba(95,174,135,0.5);
+        }
+
+        #loading-dino {
+            position: absolute;
+            top: -12px;
+            width: 28px;
+            left: -14px;
+            filter: drop-shadow(0 0 6px rgba(95,174,135,0.6));
+        }
+
+        .loading-text {
+            font-size: 13px;
+            color: rgba(232,242,238,0.75);
+            letter-spacing: 0.12em;
+            text-transform: lowercase;
+        }
+    </style>
+</head>
+<script src="/storage/js/new.js?v=3"></script>
+<body>
+    <div class="wrap">
+        <div class="logo">xy<em>lora</em></div>
+        <div class="bar-wrap">
+            <div id="loading-bar"></div>
+            <img id="loading-dino" src="images/other/greendino.png" />
+        </div>
+        <div class="loading-text" id="loading-text">loading...</div>
+    </div>
+    <script>
+        const bar = document.getElementById("loading-bar");
+        const dino = document.getElementById("loading-dino");
+        const wrap = document.querySelector(".bar-wrap");
+        const text = document.getElementById("loading-text");
+
+        function setProgress(p) {
+            p = Math.max(0, Math.min(100, p));
+            bar.style.width = p + "%";
+            const w = wrap.offsetWidth;
+            dino.style.left = (p / 100 * w - 14) + "px";
+            if (p < 50) text.textContent = "loading...";
+            else if (p < 90) text.textContent = "almost done...";
+            else if (p < 100) text.textContent = "hang tight...";
+            else {
+                text.textContent = "done!";
+                setTimeout(() => {
+                    window.parent.postMessage("xylora-loading-done", "*");
+                }, 250);
+            }
+        }
+
+        window.addEventListener("message", (e) => {
+            if (e.data?.type === "progress") {
+                setProgress(e.data.value);
+            }
+        });
+    </script>
+    <canvas id="stars"></canvas>
+    <script>
+        const canvas = document.getElementById('stars'),
+        ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth,
+        h = canvas.height = window.innerHeight;
+
+        const stars = Array.from({length:200}, () => ({
+        x: Math.random()*w, y: Math.random()*h,
+        r: Math.random()*1.2+0.3,
+        vx: (Math.random()-0.5)*0.15,
+        vy: (Math.random()-0.5)*0.15,
+        o: Math.random()*0.8+0.2
+        }));
+
+        function animateStars() {
+        ctx.clearRect(0,0,w,h);
+        stars.forEach(s => {
+            s.x+=s.vx; s.y+=s.vy;
+            if(s.x<0||s.x>w) s.vx*=-1;
+            if(s.y<0||s.y>h) s.vy*=-1;
+            ctx.beginPath();
+            ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+            ctx.fillStyle = `rgba(95,174,135, ${s.o + Math.sin(Date.now()/1000 + s.x)*0.1})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        });
+
+        animateStars();
+    </script>
+</body>
+</html>

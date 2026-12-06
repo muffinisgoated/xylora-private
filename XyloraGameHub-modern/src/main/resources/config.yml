@@ -1,0 +1,3 @@
+hub-generated: false
+password-reset:
+  token-file: /home/ubuntu/xylorav2/data/mc-password-reset.token

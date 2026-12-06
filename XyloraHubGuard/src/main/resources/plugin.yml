@@ -1,0 +1,11 @@
+name: XyloraHubGuard
+main: wtf.xylora.hubguard.XyloraHubGuard
+version: 1.0.0
+api-version: '1.13'
+author: Xylora
+description: Keeps the hub indestructible and routes portal entities to the Survival dimensions.
+softdepend: [XyloraGameHub]
+commands:
+  duplicate:
+    description: Duplicate the owner's held item.
+    usage: /duplicate

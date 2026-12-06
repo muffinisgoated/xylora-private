@@ -1,0 +1,4 @@
+# One URL per line. The bot scrapes hostnames from every page.
+# Lines starting with # are ignored.
+# Example:
+# https://example.com/free-domains

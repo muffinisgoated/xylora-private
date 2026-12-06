@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script data-xylora-hostname-guard>
+    (() => {
+      const host = location.hostname.toLowerCase().replace(/\.$/, '');
+      if (host.endsWith('.point2.cloud') || host.endsWith('.duclinh.net')) {
+        location.replace('/hostname-warning.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Classroom</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/icons.css">
+  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #070c0a;
+      user-select: none;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    body::before {
+      background: url("/images/themes/xylora.webp") center/cover no-repeat;
+    }
+
+    body::after {
+      background: rgba(0,0,0,0.62);
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 0 18px;
+      transform: translateY(-2vh);
+    }
+
+    .logo {
+      font-size: clamp(42px, 5vw, 52px);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 1px;
+      text-transform: lowercase;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.6);
+    }
+
+    .logo em {
+      font-style: normal;
+      color: #8fd4b0;
+    }
+
+    .row {
+      margin-top: 12px;
+      width: 100%;
+      max-width: 416px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      padding: 10px 5px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #e8f2ee;
+      background: rgba(63,127,99,0.18);
+      border: 1px solid rgba(143,212,176,0.35);
+      font-size: 12px;
+      text-transform: lowercase;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn i,
+    .btn iconify-icon,
+    .btn .akar-icons--music {
+      flex: none;
+      width: 13px;
+      height: 13px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .btn:hover {
+      background: rgba(95,174,135,0.25);
+      border-color: rgba(143,212,176,0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      background: rgba(95,174,135,0.32);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #8fd4b0;
+      outline-offset: 3px;
+    }
+
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(416px, 100%);
+      height: 44px;
+      margin-top: 22px;
+      padding: 0 5px 0 15px;
+      border-radius: 999px;
+      background: rgba(63,127,99,0.18);
+      border: 1px solid rgba(143,212,176,0.35);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .searchbar:focus-within {
+      background: rgba(95,174,135,0.28);
+      border-color: rgba(143,212,176,0.7);
+      box-shadow: 0 0 0 3px rgba(143,212,176,0.18);
+    }
+
+    .searchbar > i {
+      color: #8fd4b0;
+      font-size: 14px;
+    }
+
+    .searchbar input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      user-select: text;
+    }
+
+    .searchbar input::placeholder {
+      color: #fff;
+      opacity: 0.82;
+    }
+
+    .searchbar button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border: 0;
+      border-radius: 50%;
+      background: #8fd4b0;
+      color: #07130d;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .searchbar button:hover {
+      background: #a7e3c3;
+    }
+
+    .searchbar button:active {
+      transform: scale(0.94);
+    }
+
+    .searchbar button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .searchbar {
+        background: rgba(11,22,16,0.78);
+      }
+    }
+
+    .links {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 999;
+    }
+
+    .links a, .online {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(95,174,135,0.2);
+      color: #e8f2ee;
+      font-size: 13px;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+
+    .links a:hover, .online:hover {
+      background: rgba(95,174,135,0.3);
+      transform: translateY(-2px);
+    }
+
+    .links a:active {
+      transform: translateY(0);
+    }
+
+    .links a:focus-visible {
+      outline: 2px solid #8fd4b0;
+      outline-offset: 2px;
+    }
+
+    .online {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      font-weight: 600;
+      z-index: 999;
+    }
+
+    .online span {
+      color: #8fd4b0;
+    }
+
+    @media (max-width: 520px) {
+      .searchbar {
+        margin-top: 18px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 340px;
+        gap: 8px;
+      }
+
+      .btn {
+        flex: 0 0 96px;
+        width: 96px;
+        gap: 5px;
+        padding: 10px 6px;
+        font-size: 13px;
+      }
+
+      .btn i,
+      .btn iconify-icon,
+      .btn .akar-icons--music {
+        width: 13px;
+        height: 13px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/storage/js/new.js?v=6"></script>
+
+  <div class="online">online users: <span id="online-count">0</span></div>
+
+  <div class="wrap">
+    <div class="logo">xy<em>lora</em></div>
+    <form class="searchbar" id="searchForm">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="q" type="text" placeholder="search or enter a url" autocomplete="off" spellcheck="false">
+      <button type="submit" aria-label="search"><i class="fa-solid fa-arrow-right"></i></button>
+    </form>
+    <div class="row">
+      <a class="btn" href="study.html"><iconify-icon icon="fluent:games-24-filled" aria-hidden="true"></iconify-icon>study</a>
+      <a class="btn" href="apps.html"><i class="fa-solid fa-th-large"></i>apps</a>
+      <a class="btn" href="spotify.html"><span class="akar-icons--music" aria-hidden="true"></span>music</a>
+      <a class="btn" href="cloud.html" title="cloud study"><iconify-icon icon="fluent:cloud-24-filled" aria-hidden="true"></iconify-icon>cloud</a>
+      <a class="btn" href="settings.html"><i class="fa-solid fa-gear"></i>settings</a>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="credits.html"><i class="fa-solid fa-heart"></i>credits</a>
+    <a href="https://discord.gg/3CDcBgQ6p6" target="_blank"><i class="fa-brands fa-discord"></i>discord</a>
+    <a href="https://tiktok.com/@xyloranetwork" target="_blank"><i class="fa-brands fa-tiktok"></i>tiktok</a>
+  </div>
+
+  <canvas id="stars"></canvas>
+
+  <script>
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault()
+      const q = document.getElementById('q').value.trim()
+      if (!q) return
+      const mode = localStorage.getItem('uv')
+      const page = mode === 'true' ? '/uv/browse.html' : mode === 'normal' ? '/browse.html' : '/sjv2/browse.html'
+      location.href = page + '#' + encodeURIComponent(q)
+    })
+
+    window.addEventListener('message', e => {
+      if (!e.data || e.data.type !== 'online-users') return
+      document.getElementById('count').textContent = e.data.count
+    })
+  </script>
+
+  <script>
+    const cv = document.getElementById('stars')
+    const cx = cv.getContext('2d')
+    let w = cv.width = innerWidth
+    let h = cv.height = innerHeight
+
+    const stars = Array.from({ length: 200 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      o: Math.random() * 0.8 + 0.2
+    }))
+
+    function draw() {
+      cx.clearRect(0, 0, w, h)
+      const now = Date.now() / 1000
+      for (const s of stars) {
+        s.x += s.vx
+        s.y += s.vy
+        if (s.x < 0 || s.x > w) s.vx *= -1
+        if (s.y < 0 || s.y > h) s.vy *= -1
+        cx.beginPath()
+        cx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+        cx.fillStyle = `rgba(95,174,135,${s.o + Math.sin(now + s.x) * 0.1})`
+        cx.fill()
+      }
+      requestAnimationFrame(draw)
+    }
+
+    addEventListener('resize', () => {
+      w = cv.width = innerWidth
+      h = cv.height = innerHeight
+    })
+
+    draw()
+  </script>
+
+<script src="/js/site-ads.js?v=12" defer></script>
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrambleTextPlugin.min.js"></script>
+<script src="/js/xylora-text.js?v=2"></script>
+<script>
+  if (window.XyloraText) XyloraText.typePlaceholder(document.getElementById("q"), ["search or enter a url", "try youtube.com", "look something up", "play a game in study"])
+</script>
+</body>
+</html>

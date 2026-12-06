@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home - Classroom</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --bg: #080d0b;
+      --panel: #0d1612;
+      --panel2: #121f1a;
+      --border: #1a2822;
+      --border2: #253830;
+      --accent: #3f7f63;
+      --accent2: #5fae87;
+      --text: #e8f2ee;
+      --muted: #526a60;
+      --muted2: #88a49a;
+      --glow: rgba(63, 127, 99, 0.18);
+    }
+    html,
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      user-select: none;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url("/images/themes/xylora.webp") center/cover no-repeat;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+    }
+    .top {
+      text-align: center;
+      padding: 52px 20px 24px;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 700;
+      text-transform: lowercase;
+    }
+    .logo em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .sub {
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--muted2);
+      letter-spacing: 0.1em;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+    }
+    .tag-select {
+      flex: none;
+      width: 170px;
+      padding: 14px;
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .tag-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+    .search-wrap {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+    .search-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border2);
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .search-wrap input::placeholder {
+      color: var(--muted);
+    }
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+    .meta {
+      max-width: 1200px;
+      margin: 14px auto 0;
+      padding: 0 24px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    #count {
+      color: var(--accent2);
+    }
+    .content {
+      max-width: 1200px;
+      margin: auto;
+      padding: 16px 24px 60px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--panel2);
+      position: relative;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      cursor: pointer;
+    }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      position: relative;
+      background: #000;
+    }
+    .card-img img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.9);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+    .card-foot {
+      padding: 8px 10px 9px;
+      background: var(--panel2);
+      border-top: 1px solid var(--border);
+    }
+    .card-foot span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: lowercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-foot small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .card-foot small:empty {
+      display: none;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(63, 127, 99, 0.2);
+    }
+    .empty {
+      display: none;
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty i {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 10px;
+      opacity: 0.35;
+    }
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .tag-select {
+        width: 100%;
+      }
+    }
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    #stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <script src="/storage/js/new.js?v=6"></script>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">xy<em>lora</em></div>
+      <div class="sub">cloud study</div>
+    </div>
+    <div class="bar">
+      <select class="tag-select" id="tags">
+        <option value="">all tags</option>
+      </select>
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="search" type="text" placeholder="search studies..." autocomplete="off" />
+      </div>
+    </div>
+    <div class="meta"><span id="count"></span></div>
+    <div class="content">
+      <div class="grid" id="grid">
+        <div class="empty" id="empty" style="display:block">loading studies...</div>
+      </div>
+    </div>
+  </div>
+  <canvas id="stars"></canvas>
+  <script src="/js/cloud-tags.js"></script>
+  <script>
+    const fallback = "/images/themes/xylora.webp";
+    const studytags = window.studytags || {};
+    const req = window.fetch.bind(window);
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("empty");
+    const count = document.getElementById("count");
+    const search = document.getElementById("search");
+    const tags = document.getElementById("tags");
+
+    let list = [];
+    let query = "";
+    let tag = "";
+
+    const obs = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const card = entry.target;
+          const img = card.querySelector(".card-img img");
+          const src = card.getAttribute("data-bg") || fallback;
+          img.src = src;
+          img.onerror = function () {
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = "true";
+            img.src = fallback;
+          };
+          obs.unobserve(card);
+        });
+      },
+      { rootMargin: "600px" },
+    );
+
+    async function getjson(url, options) {
+      const res = await req(url, options);
+      const text = await res.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (err) {
+        throw new Error("request failed");
+      }
+      if (!res.ok) throw new Error(data.error || "request failed");
+      return data;
+    }
+
+    function buildtags() {
+      const seen = new Set();
+      list.forEach(function (study) {
+        study.tags.forEach(function (name) {
+          if (!/^(online|offline)$/i.test(name)) seen.add(name);
+        });
+      });
+      Array.from(seen)
+        .sort()
+        .forEach(function (name) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name.toLowerCase();
+          tags.appendChild(opt);
+        });
+    }
+
+    function draw() {
+      grid.querySelectorAll(".card").forEach(function (node) {
+        node.remove();
+      });
+      const q = query.toLowerCase();
+      let shown = 0;
+      list.forEach(function (study) {
+        const hay = (study.name + " " + study.tags.join(" ")).toLowerCase();
+        if (q && hay.indexOf(q) === -1) return;
+        if (
+          tag &&
+          !study.tags.some(function (name) {
+            return name.toLowerCase() === tag.toLowerCase();
+          })
+        )
+          return;
+
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = "#";
+        card.setAttribute("data-title", study.name.toLowerCase());
+        card.setAttribute("data-bg", study.img || fallback);
+        card.innerHTML =
+          '<div class="card-img"><img alt="" loading="lazy"><span class="badge"></span></div><div class="card-foot"><span></span><small></small></div>';
+
+        const badge = card.querySelector(".badge");
+        if (study.tags.length) badge.textContent = study.tags[0];
+        else badge.remove();
+
+        card.querySelector(".card-foot span").textContent = study.name;
+        card.querySelector(".card-foot small").textContent = study.tags.join(", ");
+
+        card.addEventListener("click", function (e) {
+          e.preventDefault();
+          openstudy(study);
+        });
+
+        grid.insertBefore(card, empty);
+        obs.observe(card);
+        shown++;
+      });
+      count.textContent = shown + " available";
+      empty.style.display = shown ? "none" : "block";
+      if (!shown) empty.textContent = "no results";
+    }
+
+    function openstudy(study) {
+      location.href = "/iframe.html?lesson=" + encodeURIComponent(study.lesson);
+    }
+
+    search.addEventListener("input", function (e) {
+      query = e.target.value;
+      draw();
+    });
+    tags.addEventListener("change", function (e) {
+      tag = e.target.value;
+      draw();
+    });
+
+    (async function loadstudies() {
+      try {
+        const data = await getjson("/api/cloud/studies");
+        list = data.studies.map(function (study) {
+          return {
+            name: study.name,
+            lesson: study.lesson,
+            img: study.logo ? "/api/cloud/image?src=" + encodeURIComponent(study.logo) : fallback,
+            tags: Array.isArray(studytags[study.name]) ? studytags[study.name] : [],
+          };
+        });
+        empty.textContent = "";
+        buildtags();
+        draw();
+      } catch (err) {
+        empty.textContent = "studies unavailable";
+        empty.style.display = "block";
+      }
+    })();
+  </script>
+  <script>
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const stars = Array.from({ length: 200 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      o: Math.random() * 0.8 + 0.2,
+    }));
+    function animateStars() {
+      ctx.clearRect(0, 0, w, h);
+      stars.forEach((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0 || s.x > w) s.vx *= -1;
+        if (s.y < 0 || s.y > h) s.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle =
+          "rgba(95,174,135, " + (s.o + Math.sin(Date.now() / 1000 + s.x) * 0.1) + ")";
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+    animateStars();
+  </script>
+<script src="/js/site-ads.js?v=12" defer></script>
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrambleTextPlugin.min.js"></script>
+<script src="/js/xylora-text.js?v=2"></script>
+</body>
+</html>

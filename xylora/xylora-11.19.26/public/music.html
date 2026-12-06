@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Home - Classroom</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            :root {
+                --bg: #080d0b;
+                --panel: #0d1612;
+                --panel2: #121f1a;
+                --card: #16241e;
+                --border: #1a2822;
+                --border2: #253830;
+                --accent: #3f7f63;
+                --accent2: #5fae87;
+                --text: #e8f2ee;
+                --muted: #526a60;
+                --muted2: #88a49a;
+                --glow: rgba(63, 127, 99, 0.18);
+            }
+            html,
+            body {
+                height: 100%;
+                background: var(--bg);
+                color: var(--text);
+                font-family: Arial, Helvetica, sans-serif;
+                user-select: none;
+                overflow: hidden;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background: url("/images/themes/water.jpg") center/cover no-repeat;
+                z-index: 0;
+            }
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.62);
+                z-index: 0;
+            }
+            .sp-app {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+                gap: 10px;
+                padding: 10px 10px 0;
+            }
+            .sp-main {
+                flex: 1;
+                display: flex;
+                gap: 10px;
+                min-height: 0;
+            }
+            .side {
+                width: 240px;
+                flex-shrink: 0;
+                background: rgba(13, 22, 18, 0.9);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 16px 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                overflow-y: auto;
+            }
+            .side .logo {
+                font-size: 22px;
+                font-weight: 700;
+                text-transform: lowercase;
+                padding: 0 10px 14px;
+            }
+            .side .logo em {
+                font-style: normal;
+                color: var(--accent);
+            }
+            .navitem {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: none;
+                background: transparent;
+                color: var(--muted2);
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                width: 100%;
+                text-align: left;
+            }
+            .navitem i {
+                width: 18px;
+                text-align: center;
+            }
+            .navitem:hover {
+                color: var(--text);
+            }
+            .navitem.active {
+                background: var(--panel2);
+                color: var(--text);
+            }
+            .libhead {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 14px 12px 8px;
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--muted2);
+            }
+            #playlists {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            #playlists .navitem {
+                font-size: 13px;
+                font-weight: 400;
+            }
+            .plform {
+                padding: 6px 8px;
+            }
+            .plform input {
+                width: 100%;
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: 1px solid var(--border2);
+                background: var(--panel);
+                color: var(--text);
+                outline: none;
+                font-size: 13px;
+                margin-bottom: 6px;
+            }
+            .plform input:focus {
+                border-color: var(--accent);
+            }
+            .plform button {
+                width: 100%;
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: none;
+                background: var(--accent);
+                color: #fff;
+                font-weight: 700;
+                cursor: pointer;
+                font-size: 13px;
+            }
+            .sidefoot {
+                margin-top: auto;
+                padding: 12px 12px 2px;
+                font-size: 11px;
+                color: var(--muted);
+            }
+            .content {
+                flex: 1;
+                min-width: 0;
+                overflow-y: auto;
+                background: linear-gradient(
+                    to bottom,
+                    rgba(63, 127, 99, 0.22),
+                    rgba(13, 22, 18, 0.94) 340px
+                );
+                background-color: rgba(13, 22, 18, 0.9);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 20px 24px 30px;
+            }
+            .search-wrap {
+                position: relative;
+                max-width: 420px;
+            }
+            .search-wrap i {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .search-wrap input {
+                width: 100%;
+                padding: 12px 16px 12px 40px;
+                border-radius: 24px;
+                border: 1px solid var(--border2);
+                background: rgba(0, 0, 0, 0.35);
+                color: var(--text);
+                outline: none;
+                font-size: 13px;
+            }
+            .search-wrap input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--glow);
+            }
+            .greet {
+                font-size: 26px;
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                margin: 20px 0 14px;
+            }
+            .tiles {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .tile {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 10px;
+                overflow: hidden;
+                cursor: pointer;
+                color: var(--text);
+                font-size: 13px;
+                font-weight: 700;
+                text-align: left;
+                padding: 0;
+                padding-right: 12px;
+                transition: background 0.18s;
+            }
+            .tile:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+            .tile.active {
+                outline: 2px solid var(--accent2);
+            }
+            .tile img {
+                width: 52px;
+                height: 52px;
+                object-fit: cover;
+                flex-shrink: 0;
+                background: #000;
+            }
+            .tile span {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .sechead {
+                display: flex;
+                align-items: baseline;
+                margin: 24px 0 4px;
+            }
+            .sechead h2 {
+                font-size: 20px;
+                font-weight: 800;
+                letter-spacing: -0.5px;
+            }
+            .meta {
+                margin: 8px 0 0;
+                font-size: 11px;
+                color: var(--muted);
+            }
+            #count {
+                color: var(--accent2);
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 14px;
+                margin-top: 14px;
+            }
+            .track {
+                min-width: 0;
+                border: 1px solid transparent;
+                border-radius: 12px;
+                background: var(--card);
+                padding: 12px;
+                cursor: pointer;
+                transition: background 0.18s, transform 0.18s;
+            }
+            .track:hover {
+                background: #1d2f27;
+                transform: translateY(-3px);
+            }
+            .track.playing {
+                outline: 2px solid var(--accent2);
+            }
+            .track img {
+                width: 100%;
+                height: 190px;
+                min-height: 190px;
+                max-height: 190px;
+                object-fit: cover;
+                display: block;
+                background: #000;
+                border-radius: 8px;
+            }
+            .track .tinfo {
+                padding: 10px 2px 0;
+                min-width: 0;
+            }
+            .track .tname {
+                font-size: 13px;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .track .tart {
+                font-size: 11px;
+                color: var(--muted2);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-top: 3px;
+            }
+            .track .trow {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 8px;
+            }
+            .track .tdur {
+                font-size: 11px;
+                color: var(--muted);
+            }
+            .track .tbtns {
+                margin-left: auto;
+                display: flex;
+                gap: 6px;
+            }
+            .track button {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                border: 1px solid var(--border2);
+                background: var(--panel);
+                color: var(--text);
+                cursor: pointer;
+                font-size: 11px;
+            }
+            .track button:hover {
+                border-color: var(--accent2);
+                color: var(--accent2);
+            }
+            .empty {
+                display: none;
+                grid-column: 1 / -1;
+                text-align: center;
+                padding: 60px 0;
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .rightside {
+                width: 290px;
+                flex-shrink: 0;
+                background: rgba(13, 22, 18, 0.9);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 16px;
+                overflow-y: auto;
+            }
+            .rightside h3 {
+                font-size: 14px;
+                font-weight: 800;
+                margin-bottom: 10px;
+            }
+            #side-art {
+                width: 100%;
+                aspect-ratio: 1;
+                object-fit: cover;
+                border-radius: 10px;
+                background: #000;
+                display: block;
+            }
+            #side-title {
+                font-size: 15px;
+                font-weight: 800;
+                margin-top: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #side-artist {
+                font-size: 12px;
+                color: var(--muted2);
+                margin-top: 3px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .uphead {
+                font-size: 13px;
+                font-weight: 800;
+                margin: 18px 0 8px;
+            }
+            .uprow {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 7px 8px;
+                border-radius: 10px;
+                cursor: pointer;
+            }
+            .uprow:hover {
+                background: rgba(255, 255, 255, 0.06);
+            }
+            .uprow img {
+                width: 40px;
+                height: 40px;
+                border-radius: 8px;
+                object-fit: cover;
+                background: #000;
+                flex-shrink: 0;
+            }
+            .uprow .uptx {
+                min-width: 0;
+            }
+            .uprow .uptx b {
+                display: block;
+                font-size: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .uprow .uptx span {
+                display: block;
+                font-size: 11px;
+                color: var(--muted2);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .playerbar {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 10px 18px;
+                background: #000;
+                border-top: 1px solid var(--border);
+            }
+            .playerbar .who {
+                width: 220px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+            .playerbar .who img {
+                width: 52px;
+                height: 52px;
+                border-radius: 8px;
+                object-fit: cover;
+                background: #111;
+                flex-shrink: 0;
+            }
+            .playerbar .who .wt {
+                min-width: 0;
+            }
+            .playerbar .who b {
+                display: block;
+                font-size: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .playerbar .who span {
+                display: block;
+                font-size: 11px;
+                color: var(--muted2);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-top: 2px;
+            }
+            .playerbar .mid {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+            }
+            .playerbar .ctrl {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .playerbar .ctrl button {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                border: none;
+                background: transparent;
+                color: var(--muted2);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+            }
+            .playerbar .ctrl button:hover {
+                color: var(--text);
+            }
+            .playerbar .ctrl button.shuffle-on {
+                color: var(--accent2);
+            }
+            #play {
+                background: #fff !important;
+                color: #000 !important;
+                width: 36px !important;
+                height: 36px !important;
+            }
+            #play:hover {
+                transform: scale(1.05);
+            }
+            .playerbar .seekrow {
+                width: 100%;
+                max-width: 560px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .playerbar .time {
+                font-size: 11px;
+                color: var(--muted);
+                white-space: nowrap;
+            }
+            .playerbar input[type="range"] {
+                accent-color: var(--accent2);
+            }
+            #seek {
+                flex: 1;
+                min-width: 60px;
+            }
+            .playerbar .right {
+                width: 220px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 8px;
+            }
+            #vol {
+                width: 90px;
+            }
+            .lyrics {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 340px;
+                max-width: 90vw;
+                height: 100vh;
+                z-index: 60;
+                background: rgba(13, 22, 18, 0.98);
+                border-left: 1px solid var(--border2);
+                padding: 20px;
+                transform: translateX(105%);
+                transition: transform 0.25s ease;
+                display: flex;
+                flex-direction: column;
+            }
+            .lyrics.open {
+                transform: none;
+            }
+            .lyrics h3 {
+                font-size: 14px;
+                padding-right: 30px;
+            }
+            .lyrics .lsub {
+                font-size: 12px;
+                color: var(--muted2);
+                margin-top: 4px;
+            }
+            .lyrics .lbody {
+                margin-top: 14px;
+                overflow-y: auto;
+                white-space: pre-wrap;
+                font-size: 13px;
+                line-height: 1.7;
+            }
+            .lyrics .lclose {
+                position: absolute;
+                top: 14px;
+                right: 14px;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                border: 1px solid var(--border2);
+                background: var(--panel);
+                color: var(--text);
+                cursor: pointer;
+            }
+            .lbody .kline {
+                opacity: 0.45;
+                margin-bottom: 10px;
+            }
+            .lbody .kline.on,
+            .lbody .kline.past {
+                opacity: 1;
+            }
+            .lbody .kline.on {
+                font-weight: 700;
+            }
+            .lbody .kline .done {
+                color: var(--accent2);
+            }
+            .lbody .kline .todo {
+                opacity: 0.6;
+            }
+            .plhead {
+                padding: 14px 14px 6px;
+                font-size: 11px;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--muted);
+            }
+            .plmenu {
+                position: fixed;
+                z-index: 9999;
+                background: var(--panel);
+                border: 1px solid var(--border2);
+                border-radius: 12px;
+                padding: 6px;
+                min-width: 170px;
+            }
+            .plmenu button {
+                display: block;
+                width: 100%;
+                text-align: left;
+                background: transparent;
+                border: none;
+                color: var(--text);
+                padding: 9px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+            }
+            .plmenu button:hover {
+                background: rgba(63, 127, 99, 0.12);
+            }
+            @media (max-width: 1200px) {
+                .rightside {
+                    display: none;
+                }
+                .grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+            @media (max-width: 900px) {
+                .side {
+                    display: none;
+                }
+                .tiles {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+                .playerbar .who,
+                .playerbar .right {
+                    width: auto;
+                }
+            }
+            @media (max-width: 600px) {
+                .grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .tiles {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                #vol,
+                .playerbar .time {
+                    display: none;
+                }
+            }
+            .track .tname {
+                height: 17px;
+                overflow: hidden;
+            }
+            .track .tart {
+                height: 15px;
+                overflow: hidden;
+            }
+            .track .trow {
+                height: 30px;
+                overflow: hidden;
+            }
+            .track .tdur {
+                display: none;
+            }
+            .playerbar .time {
+                display: none;
+            }
+            .sp-main > * {
+                min-height: 0;
+            }
+            .content,
+            .side,
+            .rightside,
+            .lyrics .lbody {
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+            }
+            ::-webkit-scrollbar {
+                width: 10px;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #253830;
+                border-radius: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            #stars {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+                pointer-events: none;
+            }
+        </style>
+    </head>
+    <body>
+        <script src="/storage/js/new.js?v=3"></script>
+        <div class="sp-app">
+            <div class="sp-main">
+                <div class="side">
+                    <div class="logo">xy<em>lora</em></div>
+                    <button class="navitem active" data-view="home">
+                        <i class="fa-solid fa-house"></i>Home
+                    </button>
+                    <button
+                        class="navitem"
+                        onclick="document.getElementById('search').focus()"
+                    >
+                        <i class="fa-solid fa-magnifying-glass"></i>Search
+                    </button>
+                    <button class="navitem" data-view="library">
+                        <i class="fa-solid fa-heart"></i>Library
+                    </button>
+                    <button class="navitem" data-view="recent">
+                        <i class="fa-solid fa-clock-rotate-left"></i>Recent
+                    </button>
+                    <div class="plhead">Playlists</div>
+                    <div id="playlists"></div>
+                    <button class="navitem" id="newpl">
+                        <i class="fa-solid fa-plus"></i>New playlist
+                    </button>
+                    <div class="plform" id="plform" style="display: none">
+                        <input
+                            id="plname"
+                            type="text"
+                            placeholder="Playlist name..."
+                            maxlength="40"
+                            autocomplete="off"
+                        />
+                        <button id="plcreate">Create</button>
+                    </div>
+                    <div class="sidefoot" id="apistatus">music checking...</div>
+                </div>
+                <div class="content">
+                    <div class="search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            id="search"
+                            type="text"
+                            placeholder="Search for tracks, artists..."
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="greet" id="greet">Good evening</div>
+                    <div class="tiles">
+                        <button class="tile tab" data-view="library">
+                            <img
+                                src="https://s3.envato.com/files/fed15e2f-5abf-4758-a1a2-3e3d68013f0d/inline_image_preview.jpg"
+                                alt=""
+                            /><span>Liked Songs</span>
+                        </button>
+                        <button class="tile tab" data-q="chill hits">
+                            <img
+                                src="https://download-oss.raccoongame.com/uploads/image/20250613/20250613153035148.jpg"
+                                alt=""
+                            /><span>Moody Mix</span>
+                        </button>
+                        <button class="tile tab" data-q="drake">
+                            <img
+                                src="https://download-oss.raccoongame.com/uploads/image/20260407/20260407163551925.jpg"
+                                alt=""
+                            /><span>Hip Hop Mix</span>
+                        </button>
+                        <button class="tile tab" data-q="pop hits">
+                            <img
+                                src="https://download-oss.raccoongame.com/uploads/image/20260618/20260618144542619.jpg"
+                                alt=""
+                            /><span>Pop Mix</span>
+                        </button>
+                        <button class="tile tab" data-q="lofi">
+                            <img
+                                src="https://download-oss.raccoongame.com/uploads/image/20250613/20250613153035148.jpg"
+                                alt=""
+                            /><span>Lofi Mix</span>
+                        </button>
+                        <button class="tile tab" data-q="party">
+                            <img
+                                src="https://download-oss.raccoongame.com/uploads/image/20260407/20260407163551925.jpg"
+                                alt=""
+                            /><span>Party Mix</span>
+                        </button>
+                    </div>
+                    <div class="sechead"><h2>Made for you</h2></div>
+                    <div class="meta"><span id="count"></span></div>
+                    <div class="grid" id="tracks"></div>
+                    <div class="empty" id="empty">
+                        <i class="fa-solid fa-face-sad-tear"></i>no results
+                    </div>
+                </div>
+                <div class="rightside">
+                    <h3>Now playing</h3>
+                    <img id="side-art" alt="" />
+                    <div id="side-title">nothing playing</div>
+                    <div id="side-artist">search and pick a track</div>
+                    <div class="uphead">Up next</div>
+                    <div id="upnext"></div>
+                </div>
+            </div>
+            <div class="playerbar">
+                <div class="who">
+                    <img id="pimg" alt="" />
+                    <div class="wt">
+                        <b id="ptitle">nothing playing</b>
+                        <span id="partist">search and pick a track</span>
+                    </div>
+                </div>
+                <div class="mid">
+                    <div class="ctrl">
+                        <button id="shuffle" title="shuffle">
+                            <i class="fa-solid fa-shuffle"></i>
+                        </button>
+                        <button id="prev">|&#9664;</button>
+                        <button id="play">&#9654;</button>
+                        <button id="next">&#9654;|</button>
+                        <button id="lyricbtn" title="lyrics">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="seekrow">
+                        <span class="time" id="tcur">0:00</span>
+                        <input id="seek" type="range" min="0" max="1000" value="0" />
+                        <span class="time" id="tdur">0:00</span>
+                    </div>
+                </div>
+                <div class="right">
+                    <input id="vol" type="range" min="0" max="100" value="80" />
+                </div>
+            </div>
+        </div>
+        <div class="lyrics" id="lyrics">
+            <button class="lclose" id="lyricsclose">x</button>
+            <h3 id="lyricstitle">lyrics</h3>
+            <div class="lsub" id="lyricssub">pick a song</div>
+            <div class="lbody" id="lyricstext">lyrics appear here</div>
+        </div>
+        <canvas id="stars"></canvas>
+        <script>
+            const h = new Date().getHours();
+            document.getElementById("greet").textContent =
+                h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+        </script>
+        <script>
+            const canvas = document.getElementById("stars"),
+                ctx = canvas.getContext("2d");
+            let w = (canvas.width = window.innerWidth),
+                h = (canvas.height = window.innerHeight);
+            const stars = Array.from({ length: 200 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.2 + 0.3,
+                vx: (Math.random() - 0.5) * 0.15,
+                vy: (Math.random() - 0.5) * 0.15,
+                o: Math.random() * 0.8 + 0.2,
+            }));
+            function animateStars() {
+                ctx.clearRect(0, 0, w, h);
+                stars.forEach((s) => {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.x < 0 || s.x > w) s.vx *= -1;
+                    if (s.y < 0 || s.y > h) s.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle =
+                        "rgba(95,174,135, " + (s.o + Math.sin(Date.now() / 1000 + s.x) * 0.1) + ")";
+                    ctx.fill();
+                });
+                requestAnimationFrame(animateStars);
+            }
+            window.addEventListener("resize", () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+            animateStars();
+        </script>
+        <script src="/storage/js/site-ads.js?v=2"></script>
+    </body>
+</html>

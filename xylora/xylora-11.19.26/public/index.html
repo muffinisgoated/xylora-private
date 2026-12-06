@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>xylora - education</title>
+    <link rel="icon" type="image/x-icon" href="/images/icons/googleclassroom.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4KW17KJ4EM"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-4KW17KJ4EM');
+    gtag('config', 'G-Q4H2ZJ9RFR');
+    </script>
+    <meta name="description" content="Simple education, easy and fast learning capabilities.">
+    <style>
+        :root {
+            --bg: #080d0b;
+            --panel: rgba(10, 17, 14, 0.72);
+            --panel-border: rgba(123, 183, 154, 0.14);
+            --panel-shadow: 0 16px 48px rgba(0, 0, 0, 0.42);
+            --text: #e4efe9;
+            --muted: #7e968c;
+            --icon: #667d74;
+            --icon-hover: #9ab8aa;
+            --active: #7ac39b;
+            --active-bg: rgba(122, 195, 155, 0.14);
+            --hover-bg: rgba(122, 195, 155, 0.08);
+            --tip-bg: rgba(7, 12, 10, 0.96);
+            --tip-border: rgba(123, 183, 154, 0.16);
+            --toast-bg: rgba(12, 20, 17, 0.96);
+            --toast-shadow: rgba(0, 0, 0, 0.45);
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #080d0b;
+            font-family: "Segoe UI", Arial, sans-serif;
+            user-select: none;
+        }
+
+        iframe {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            z-index: 0;
+        }
+
+        .taskbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 14px;
+            background: var(--panel);
+            backdrop-filter: blur(18px) saturate(175%);
+            -webkit-backdrop-filter: blur(18px) saturate(175%);
+            border: 1px solid var(--panel-border);
+            border-radius: 18px;
+            z-index: 100;
+            box-shadow: var(--panel-shadow), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .taskbar-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            border: none;
+            background: transparent;
+            color: #526a60;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            position: relative;
+        }
+
+        .taskbar-btn:focus,
+        .taskbar-btn:focus-visible {
+            outline: none;
+        }
+        .taskbar-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+
+        .taskbar-btn:hover {
+            background: var(--hover-bg);
+            color: var(--icon-hover);
+            transform: translateY(-1px);
+        }
+
+        .taskbar-btn.active {
+            background: var(--active-bg);
+            color: var(--active);
+            box-shadow: 0 0 0 1px rgba(122, 195, 155, 0.12) inset, 0 8px 18px rgba(122, 195, 155, 0.08);
+        }
+
+        .taskbar-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 12px;
+            height: 3px;
+            border-radius: 999px;
+            background: var(--active);
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(122, 195, 155, 0.55);
+        }
+
+        .taskbar-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(122, 195, 155, 0.644);
+            margin: 0 1px;
+        }
+
+        .taskbar-btn::before {
+            content: attr(data-tip);
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translateX(-50%) translateY(4px);
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: var(--tip-bg);
+            border: 1px solid var(--tip-border);
+            color: var(--text);
+            font-size: 11px;
+            line-height: 1;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .taskbar.hidden {
+            opacity: 0;
+            transform: translateX(-50%) translateY(16px);
+            pointer-events: none;
+        }
+
+        .toast {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            color: #fff;
+            padding: .6rem 1rem;
+            border-radius: 12px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity .18s ease, transform .18s ease;
+            z-index: 9999;
+            pointer-events: none;
+            background: #526a60;
+            box-shadow: 0 8px 24px var(--toast-shadow);
+            max-width: 320px;
+            word-wrap: break-word;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: none;
+        }
+
+        .toast a {
+            color: #7ac39b;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(122, 195, 155, 0.3);
+            transition: border-color 0.15s;
+        }
+
+        .toast a:hover {
+            border-bottom-color: #7ac39b;
+        }
+
+        :root {
+            --bg: #080d0b;
+            --panel: rgba(10, 17, 14, 0.78);
+            --panel-border: rgba(123, 183, 154, 0.16);
+            --panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+            --text: #e4efe9;
+            --muted: #7e968c;
+            --icon: #667d74;
+            --icon-hover: #b7d9c8;
+            --active: #7ac39b;
+            --active-bg: rgba(122, 195, 155, 0.2);
+            --hover-bg: rgba(122, 195, 155, 0.12);
+            --tip-bg: rgba(7, 12, 10, 0.96);
+            --tip-border: rgba(123, 183, 154, 0.2);
+            --toast-bg: rgba(12, 20, 17, 0.96);
+            --toast-shadow: rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            background: var(--bg);
+        }
+
+        iframe {
+            inset: 0;
+            width: 100%;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            z-index: 1000;
+            width: 56px;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            background: rgba(14, 33, 24, 0.52);
+            border: 1px solid rgba(122, 195, 155, 0.2);
+            border-radius: 16px;
+            backdrop-filter: blur(14px) saturate(145%);
+            -webkit-backdrop-filter: blur(14px) saturate(145%);
+            transform: translateY(-50%);
+            transition: transform 0.22s ease, background 0.18s ease, left 0.22s ease;
+        }
+
+        .sidebar-brand {
+            display: none;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sidebar-btn {
+            position: relative;
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 13px;
+            background: transparent;
+            color: #668075;
+            font-size: 16px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+        }
+
+        .sidebar-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .sidebar-btn svg {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            fill: currentColor;
+        }
+
+        .sidebar-btn [viewBox="0 0 640 512"] {
+            width: 22px;
+            height: 18px;
+        }
+
+        .sidebar-btn .browser-icon {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+
+        .sidebar-btn .browser-icon circle {
+            fill: currentColor;
+            fill-opacity: 0.24;
+        }
+
+        .sidebar-btn:hover {
+            background: rgba(122, 195, 155, 0.12);
+            color: #b7d9c8;
+            transform: translateY(-1px);
+        }
+
+        .sidebar-btn.active {
+            background: rgba(68, 132, 100, 0.52);
+            color: #91d3ad;
+            box-shadow: 0 0 0 1px rgba(122, 195, 155, 0.12) inset;
+        }
+
+        .sidebar-btn.active::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 2px;
+            height: 12px;
+            border-radius: 0 999px 999px 0;
+            background: var(--active);
+            transform: translateY(-50%);
+            box-shadow: 0 0 8px rgba(122, 195, 155, 0.45);
+        }
+
+        .sidebar-btn::before {
+            content: attr(data-tip);
+            position: absolute;
+            top: 50%;
+            left: calc(100% + 8px);
+            padding: 8px 10px;
+            border: 1px solid var(--tip-border);
+            border-radius: 8px;
+            background: rgba(7, 12, 10, 0.94);
+            color: var(--text);
+            font-size: 12px;
+            line-height: 1;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-50%) translateX(-4px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .sidebar-btn:hover::before,
+        .sidebar-btn:focus-visible::before {
+            opacity: 1;
+            transform: translateY(-50%);
+        }
+
+        .sidebar.hidden {
+            pointer-events: none;
+            transform: translate(-100%, -50%);
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 50%;
+            left: 62px;
+            z-index: 1001;
+            display: grid;
+            width: 22px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid rgba(122, 195, 155, 0.2);
+            border-radius: 0 10px 10px 0;
+            background: rgba(14, 33, 24, 0.52);
+            color: #91d3ad;
+            font-size: 13px;
+            cursor: pointer;
+            backdrop-filter: blur(14px) saturate(145%);
+            -webkit-backdrop-filter: blur(14px) saturate(145%);
+            transform: translateY(-50%);
+            transition: left 0.22s ease, color 0.18s ease, background 0.18s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(68, 132, 100, 0.55);
+            color: #e4efe9;
+        }
+
+        .sidebar-toggle:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .sidebar-toggle.collapsed {
+            left: 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .battery {
+            position: fixed;
+            left: 2px;
+            bottom: 56px;
+            z-index: 1000;
+            width: 34px;
+            min-height: 42px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 2px 1px;
+            border: 1px solid rgba(122, 195, 155, 0.16);
+            border-radius: 10px;
+            background: rgba(14, 33, 24, 0.52);
+            color: var(--muted);
+            font-size: 9px;
+            font-variant-numeric: tabular-nums;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .battery.hidden {
+            display: none;
+            pointer-events: none;
+        }
+
+        .battery svg {
+            width: 24px;
+            height: 16px;
+            overflow: visible;
+        }
+
+        #batteryFill {
+            fill: #7ac39b;
+            transition: width 0.25s ease, fill 0.25s ease;
+        }
+
+        .battery.low #batteryFill {
+            fill: #ff6b6b;
+        }
+
+        .battery.charging #batteryFill {
+            fill: #9de0b5;
+        }
+
+        .toast {
+            z-index: 1100;
+            background: #526a60;
+        }
+
+        @media (max-width: 520px) {
+            .sidebar {
+                width: 56px;
+                padding-inline: 6px;
+            }
+
+            .sidebar-btn {
+                width: 42px;
+                height: 42px;
+            }
+        }
+
+        .bi--spotify {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            --svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.669 11.538a.5.5 0 0 1-.686.165c-1.879-1.147-4.243-1.407-7.028-.77a.499.499 0 0 1-.222-.973c3.048-.696 5.662-.397 7.77.892a.5.5 0 0 1 .166.686m.979-2.178a.624.624 0 0 1-.858.205c-2.15-1.321-5.428-1.704-7.972-.932a.625.625 0 0 1-.362-1.194c2.905-.881 6.517-.454 8.986 1.063a.624.624 0 0 1 .206.858m.084-2.268C10.154 5.56 5.9 5.419 3.438 6.166a.748.748 0 1 1-.434-1.432c2.825-.857 7.523-.692 10.492 1.07a.747.747 0 1 1-.764 1.288'/%3E%3C/svg%3E");
+            background-color: currentColor;
+            -webkit-mask-image: var(--svg);
+            mask-image: var(--svg);
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+        }
+        .sidebar-btn .bi--spotify { width: 19px; height: 19px; }
+
+        #musicFrame { display: none; z-index: 1; background: #000; }
+        #musicFrame.full { display: block; }
+        #musicFrame.full ~ .sidebar, #musicFrame.full ~ .taskbar { z-index: 60; }
+    
+    #miniStrip{position:fixed;top:0;left:50%;width:min(660px,96vw);margin-left:calc(min(660px,96vw)/-2);z-index:60;transform:translateY(-100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+    #miniStrip.show{pointer-events:auto;transform:translateY(0)}
+    #miniStrip.shut{transform:translateY(calc(-100% + 0px))}
+    #miniStrip .bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;background:var(--panel);border:1px solid var(--panel-border);border-top:0;border-radius:0 0 16px 16px;backdrop-filter:blur(18px) saturate(175%);-webkit-backdrop-filter:blur(18px) saturate(175%);box-shadow:var(--panel-shadow);color:var(--active);font:600 13px system-ui,sans-serif}
+    #miniStrip .ph{position:relative;width:32px;height:32px;border-radius:6px;overflow:hidden;flex:none;background:#333}
+    #miniStrip .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+    #miniStrip .ph img.on{opacity:1;transform:scale(1)}
+    #miniStrip .tt{flex:0 1 160px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #miniStrip .tt b,#miniStrip .tt small{display:inline-block;animation:miniTextIn .35s ease-out both}
+    @keyframes miniTextIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    #miniStrip .tt small{color:var(--icon-hover);margin-left:5px}
+    #miniStrip button{background:none;border:0;color:var(--active);cursor:pointer;padding:2px 5px;font-size:16px;line-height:1;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,color .18s,opacity .18s}
+    #miniStrip button:hover{background:var(--hover-bg);color:var(--icon-hover);border-radius:8px}
+    #miniStrip .bar button:hover{transform:scale(1.1)}
+    #miniStrip .bar button:active{transform:scale(.88)}
+    #miniStrip input[type=range]{appearance:none;-webkit-appearance:none;--progress:0%;height:5px;border-radius:4px;cursor:pointer;margin:0;background:linear-gradient(#7ac39b,#7ac39b) left center/var(--progress) 100% no-repeat,rgba(128,128,128,.45);transition:background-size .35s linear}
+    #miniStrip input[type=range]:active{transition:none}
+    #miniStrip input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#7ac39b;transition:transform .18s}
+    #miniStrip input[type=range]::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#7ac39b;transition:transform .18s}
+    #miniStrip input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.25)}
+    #miniStrip input[type=range]:hover::-moz-range-thumb{transform:scale(1.25)}
+    #miniStrip input[type=range]:focus-visible{outline:2px solid #7ac39b;outline-offset:4px}
+    #miniSeek{flex:1;min-width:50px}
+    #miniVol{width:60px}
+    #miniMute,#miniPop{display:flex;align-items:center;justify-content:center;opacity:.85}
+    #miniMute.off{opacity:.45}
+    #miniPop[hidden]{display:none}
+    #miniArrow{position:absolute;left:50%;top:100%;margin-left:-17px;width:34px;height:16px;border:1px solid var(--panel-border);border-top:0;border-radius:0 0 10px 10px;background:var(--panel);backdrop-filter:blur(18px) saturate(175%);-webkit-backdrop-filter:blur(18px) saturate(175%);color:var(--active);cursor:pointer;display:grid;place-items:center;pointer-events:auto;padding:0}
+    #miniStrip:not(.show) #miniArrow{display:none}
+    #miniArrow svg{width:12px;height:12px;transition:transform .35s}
+    #miniStrip.shut #miniArrow svg{transform:rotate(180deg)}
+    #miniStrip.shut{transform:translateY(calc(-100% + 0px))}
+    @media(prefers-reduced-motion:reduce){#miniStrip,#miniStrip *,#miniStrip *::before,#miniStrip *::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+    <iframe id="frame" src="home.html"></iframe>
+    <div id="miniStrip" aria-label="Mini player"><div class="bar"><div class="ph" id="miniPh"></div><div class="tt" id="miniTt"></div><button id="miniPrev" title="Previous">&#9198;</button><button id="miniPp" title="Play/Pause">&#9654;</button><button id="miniNext" title="Next">&#9197;</button><input type="range" id="miniSeek" min="0" max="1000" value="0" aria-label="Seek"><button id="miniMute" title="Volume (click to mute)" aria-label="Mute or unmute"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.741.85a.75.75 0 0 1 .375.65v13a.75.75 0 0 1-1.125.65l-6.925-4a3.64 3.64 0 0 1-1.33-4.967 3.64 3.64 0 0 1 1.33-1.332l6.925-4a.75.75 0 0 1 .75 0zm-6.924 5.3a2.14 2.14 0 0 0 0 3.7l5.8 3.35V2.8zm8.683 4.29V5.56a2.75 2.75 0 0 1 0 4.88"/></svg></button><input type="range" id="miniVol" min="0" max="100" value="80" aria-label="Volume"><button id="miniPop" title="Open mini player in a floating window" aria-label="Open mini player window"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5V7h-1.5V3.5h-9v9H7V14H3.5A1.5 1.5 0 0 1 2 12.5zM8.5 9.5A1.5 1.5 0 0 1 10 8h4.5A1.5 1.5 0 0 1 16 9.5v4a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5z"/></svg></button></div><button id="miniArrow" title="Hide/show mini player" aria-label="Toggle mini player"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l4-4 4 4"/></svg></button></div>
+    <iframe id="musicFrame" allow="autoplay; fullscreen; picture-in-picture" title="Music"></iframe>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <nav class="sidebar-nav" aria-label="Pages">
+            <button class="sidebar-btn" data-tip="Home" data-src="/home.html" aria-label="Home">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.743 12.331-9-10a1 1 0 0 0-1.486 0l-9 10a1 1 0 0 0 .743 1.669h2v7a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-4h4v4a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-7h2a.998.998 0 0 0 .743-1.669Z"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Games" data-src="/study.html" aria-label="Games">
+                <svg viewBox="0 0 640 512" aria-hidden="true"><path d="M192 64C86 64 0 150 0 256s86 192 192 192h256c106 0 192-86 192-192S554 64 448 64zm304 104a40 40 0 1 1 0 80 40 40 0 0 1 0-80M392 304a40 40 0 1 1 80 0 40 40 0 0 1-80 0M168 200c0-13.3 10.7-24 24-24s24 10.7 24 24v32h32c13.3 0 24 10.7 24 24s-10.7 24-24 24h-32v32c0 13.3-10.7 24-24 24s-24-10.7-24-24v-32h-32c-13.3 0-24-10.7-24-24s10.7-24 24-24h32z"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Apps" data-src="/apps.html" aria-label="Apps">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.2" height="5.2" rx="1.6"/><rect x="9.3" y="1.5" width="5.2" height="5.2" rx="1.6"/><rect x="1.5" y="9.3" width="5.2" height="5.2" rx="1.6"/><rect x="9.6" y="9.6" width="4.6" height="4.6" rx="1.3" transform="rotate(45 11.9 11.9)"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Browser" data-src="/browse.html" aria-label="Browser">
+                <svg class="browser-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Music" data-src="/spotify.html" aria-label="Music">
+                <span class="bi--spotify" aria-hidden="true"></span>
+            </button>
+            <button class="sidebar-btn" data-tip="Cloud gaming" data-src="/cloud.html" aria-label="Cloud gaming">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383Z"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Chat" data-src="/chat.html" aria-label="Chat">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1a5 5 0 0 0-4.386 7.403l-.592 1.947a.5.5 0 0 0 .624.624l1.945-.592A5 5 0 1 0 6 1Z"/></svg>
+            </button>
+            <button class="sidebar-btn" data-tip="Settings" data-src="/settings.html" aria-label="Settings">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            </button>
+        </nav>
+    </aside>
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse navigation" aria-expanded="true" title="Collapse navigation">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <div class="battery" id="battery" role="status" aria-label="Battery status" title="Battery status">
+        <svg viewBox="0 0 24 16" aria-hidden="true">
+            <rect x="1" y="2" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="3.5" y="4.5" width="0" height="7" rx="1" id="batteryFill"/>
+            <path d="M22 5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="batteryLevel">--</span>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="/storage/js/new.js?v=3"></script>
+    <script>
+        const toast = document.getElementById("toast");
+        const iframe = document.getElementById("frame");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const batteryElement = document.getElementById("battery");
+        const buttons = document.querySelectorAll(".sidebar-btn[data-src]");
+
+        function setSidebarCollapsed(collapsed) {
+            sidebar.classList.toggle("hidden", collapsed);
+            batteryElement.classList.toggle("hidden", collapsed);
+            batteryElement.setAttribute("aria-hidden", String(collapsed));
+            sidebarToggle.classList.toggle("collapsed", collapsed);
+            sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+            sidebarToggle.setAttribute("aria-label", collapsed ? "Expand navigation" : "Collapse navigation");
+            sidebarToggle.title = collapsed ? "Expand navigation" : "Collapse navigation";
+            sidebarToggle.innerHTML = `<i class="fa-solid fa-chevron-${collapsed ? "right" : "left"}" aria-hidden="true"></i>`;
+        }
+
+        sidebarToggle.addEventListener("click", () => {
+            setSidebarCollapsed(!sidebar.classList.contains("hidden"));
+            scheduleXyloraGameFocus();
+        });
+
+        function setActive(path) {
+            const mf = document.getElementById("musicFrame");
+            if (mf && mf.classList.contains("full")) path = "/spotify.html";
+            buttons.forEach(btn => {
+                const target = btn.dataset.src;
+                const isActive = target === path
+                    || (target === "/browse.html" && ["/uv/browse.html", "/sjv2/browse.html"].includes(path))
+                    || (target === "/apps.html" && path.startsWith("/apps/") && path !== "/apps/geforce.html")
+                    || (target === "/cloud.html" && path === "/apps/geforce.html");
+                btn.classList.toggle("active", isActive);
+                if (isActive) btn.setAttribute("aria-current", "page");
+                else btn.removeAttribute("aria-current");
+            });
+        }
+
+        function getBrowseSource() {
+            const engine = localStorage.getItem("uv");
+            if (engine === "true") return "/uv/browse.html";
+            if (engine === "sjv2") return "/sjv2/browse.html";
+            return "/browse.html";
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                let src = btn.dataset.src;
+                if (src === "/spotify.html") { showMusic("full"); return; }
+                if (src === "/browse.html") src = getBrowseSource();
+                if (musicFrame.classList.contains("full")) showMusic("hide");
+                iframe.src = src;
+                setActive(src);
+            });
+        });
+
+        setActive("/home.html");
+
+        function syncActive() {
+            try {
+                const path = iframe.contentWindow.location.pathname;
+                if (path) setActive(path);
+            } catch (e) {
+                setActive(iframe.src);
+            }
+        }
+
+        iframe.addEventListener("load", syncActive);
+
+        function navigateFromHome(value) {
+            const input = value.trim();
+            if (!input) return;
+
+            if (input.startsWith("/") && !input.startsWith("//")) {
+                iframe.src = input;
+                setActive(input);
+                return;
+            }
+
+            const browseSource = getBrowseSource();
+            iframe.src = `${browseSource}#${encodeURIComponent(input)}`;
+            setActive(browseSource);
+        }
+
+        const musicFrame = document.getElementById("musicFrame");
+        let pipOpen = false;
+        function closeMusicPip() { try { musicFrame.contentWindow.xyloraClosePip(); } catch (e) {} pipOpen = false; }
+        async function popOutMusic() {
+            if (pipOpen || musicFrame.dataset.started !== "1" || !window.documentPictureInPicture) return;
+            try {
+                const w = await window.documentPictureInPicture.requestWindow({ width: 360, height: 520 });
+                pipOpen = true;
+                musicFrame.contentWindow.xyloraPip(w);
+            } catch (e) { pipOpen = false; console.warn("Music pop-out failed:", e); }
+        }
+        function showMusic(mode) {
+            if (!musicFrame.getAttribute("src") || musicFrame.getAttribute("src") === "about:blank") musicFrame.src = "/spotify.html?v=51";
+            if (pipOpen && mode === "full") closeMusicPip();
+            musicFrame.classList.toggle("full", mode === "full");
+            if (mode === "full") setActive("/spotify.html");
+            else syncActive();
+        }
+        window.addEventListener("message", event => {
+            if (event.origin !== location.origin || event.source !== musicFrame.contentWindow) return;
+            const d = event.data || {};
+            if (d.type === "xylora:music-started") musicFrame.dataset.started = "1";
+            if (d.type === "xylora:music-pop") popOutMusic();
+            if (d.type === "xylora:music-pip-closed") pipOpen = false;
+            if (d.type === "xylora:music-expand") showMusic("full");
+            if (d.type === "xylora:music-close") { pipOpen = false; musicFrame.dataset.started = "0"; musicFrame.className = ""; musicFrame.src = "about:blank"; syncActive(); }
+        });
+
+        window.addEventListener("message", event => {
+            if (event.origin !== window.location.origin || event.source !== iframe.contentWindow) return;
+            if (event.data?.type === "xylora:navigate" && typeof event.data.value === "string") {
+                navigateFromHome(event.data.value);
+            }
+        });
+
+        function restoreXyloraGameFocus() {
+            if (document.visibilityState === "hidden") return;
+
+            try {
+                if (!["/apps/xyloracraft.html", "/apps/g26.html"].includes(iframe.contentWindow.location.pathname)) return;
+                iframe.focus({ preventScroll: true });
+                iframe.contentWindow.focus();
+                iframe.contentWindow.postMessage(
+                    { type: "xyloracraft:restore-focus" },
+                    window.location.origin
+                );
+            } catch (error) {
+                if (error.name !== "SecurityError") throw error;
+            }
+        }
+
+        function relayXyloraGameKeyboard(event) {
+            if (event.code === "Backslash" || document.visibilityState === "hidden") return;
+
+            try {
+                const gameWindow = iframe.contentWindow;
+                if (!["/apps/xyloracraft.html", "/apps/g26.html"].includes(gameWindow.location.pathname)) return;
+                if ((event.ctrlKey || event.metaKey) && !event.altKey && /^[sdpgfhjklorubey]$/i.test(event.key)) {
+                    event.preventDefault();
+                }
+
+                const clientFrame = gameWindow.document.getElementById("client");
+                const gameDocument = clientFrame?.contentDocument || gameWindow.document;
+                const target = gameDocument.querySelector("canvas") || gameDocument.body;
+                if (!target) return;
+
+                target.dispatchEvent(new KeyboardEvent(event.type, {
+                    key: event.key,
+                    code: event.code,
+                    location: event.location,
+                    repeat: event.repeat,
+                    shiftKey: event.shiftKey,
+                    ctrlKey: event.ctrlKey,
+                    altKey: event.altKey,
+                    metaKey: event.metaKey,
+                    bubbles: true,
+                    cancelable: true
+                }));
+            } catch (error) {
+                if (error.name !== "SecurityError") throw error;
+            }
+        }
+
+        function scheduleXyloraGameFocus() {
+            requestAnimationFrame(() => setTimeout(restoreXyloraGameFocus, 50));
+        }
+
+        function lockGameKeys() {
+            if (!navigator.keyboard || !navigator.keyboard.lock) return;
+            if (document.fullscreenElement) {
+                navigator.keyboard.lock(["KeyW", "KeyA", "KeyS", "KeyD", "KeyT", "KeyN", "KeyQ"]).catch(function () {});
+            } else {
+                navigator.keyboard.unlock();
+            }
+        }
+        document.addEventListener("fullscreenchange", lockGameKeys);
+        window.addEventListener("beforeunload", function (e) {
+            try {
+                if (iframe.contentWindow.location.pathname !== "/apps/xyloracraft.html") return;
+            } catch (error) { return; }
+            e.preventDefault();
+            e.returnValue = "";
+        });
+        window.addEventListener("keydown", relayXyloraGameKeyboard, true);
+        window.addEventListener("keyup", relayXyloraGameKeyboard, true);
+        window.addEventListener("focus", scheduleXyloraGameFocus);
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") scheduleXyloraGameFocus();
+        });
+        document.addEventListener("fullscreenchange", scheduleXyloraGameFocus);
+        iframe.addEventListener("focus", scheduleXyloraGameFocus);
+
+        function handleBackslash(e) {
+            if (e.code === "Backslash" && !e.repeat) {
+                e.preventDefault();
+                setSidebarCollapsed(!sidebar.classList.contains("hidden"));
+            }
+        }
+
+        window.addEventListener("keydown", handleBackslash, true);
+
+        function wireFrame() {
+            try {
+                const doc = iframe.contentDocument;
+                if (!doc) return;
+                doc.addEventListener("keydown", handleBackslash, true);
+            } catch (error) {
+                if (error.name !== "SecurityError") throw error;
+            }
+        }
+
+        iframe.addEventListener("load", wireFrame);
+        wireFrame();
+
+        let toastTimeout;
+
+        function showToast(txt, time = 1500) {
+            if (!toast) return;
+            toast.innerHTML = txt;
+            toast.classList.add("show");
+            toast.style.pointerEvents = "auto";
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("show");
+                toast.style.pointerEvents = "none";
+            }, time);
+        }
+
+        async function updateBattery() {
+            const batteryElement = document.getElementById("battery");
+            const levelElement = document.getElementById("batteryLevel");
+            if (!navigator.getBattery) {
+                levelElement.textContent = "N/A";
+                batteryElement.title = "Battery status is unavailable in this browser";
+                return;
+            }
+
+            try {
+                const battery = await navigator.getBattery();
+                const renderBattery = () => {
+                    const percent = Math.round(battery.level * 100);
+                    document.getElementById("batteryFill").setAttribute("width", `${15 * battery.level}`);
+                    levelElement.textContent = `${percent}%`;
+                    batteryElement.classList.toggle("low", percent <= 20 && !battery.charging);
+                    batteryElement.classList.toggle("charging", battery.charging);
+                    batteryElement.title = `${percent}%${battery.charging ? " · charging" : ""}`;
+                    batteryElement.setAttribute("aria-label", `Battery ${percent}%${battery.charging ? ", charging" : ""}`);
+                };
+                renderBattery();
+                battery.addEventListener("levelchange", renderBattery);
+                battery.addEventListener("chargingchange", renderBattery);
+            } catch (error) {
+                console.error("Unable to read battery status:", error);
+                levelElement.textContent = "N/A";
+                batteryElement.title = "Battery status could not be read";
+            }
+        }
+
+        updateBattery();
+    
+        (function () {
+            const strip = document.getElementById("miniStrip"), mf = () => document.getElementById("musicFrame");
+            const $ = id => document.getElementById(id);
+            let timer = 0, lastId = "", imgs = [], idx = 0, rot = 0, dragSeek = false, dragVol = false;
+            const api = () => { try { return mf().contentWindow.xyloraPlayer; } catch (e) { return null; } };
+            const paintRange = el => el.style.setProperty("--progress", (100 * (+el.value - +el.min) / (+el.max - +el.min)) + "%");
+            function visible() { return mf().dataset.started === "1" && !mf().classList.contains("full"); }
+            function tick() {
+                const p = api(), st = p && p.state();
+                if (!st) return;
+                if (st.id !== lastId) {
+                    lastId = st.id; imgs = st.imgs; idx = 0;
+                    $("miniPh").innerHTML = imgs.map((s, i) => '<img class="' + (i ? "" : "on") + '" src="' + s.replace(/"/g, "") + '" alt="">').join("");
+                    $("miniTt").textContent = "";
+                    const b = document.createElement("b"); b.textContent = st.title;
+                    const sm = document.createElement("small"); sm.textContent = st.artist;
+                    $("miniTt").append(b, sm);
+                }
+                $("miniPp").innerHTML = st.playing ? "&#9208;" : "&#9654;";
+                if (!dragSeek) $("miniSeek").value = Math.round(st.pos * 1000);
+                if (!dragVol) $("miniVol").value = Math.round(st.vol * 100);
+                paintRange($("miniSeek")); paintRange($("miniVol"));
+                $("miniMute").classList.toggle("off", st.vol === 0);
+            }
+            function rotate() {
+                const els = $("miniPh").children;
+                if (els.length < 2) return;
+                els[idx].classList.remove("on"); idx = (idx + 1) % els.length; els[idx].classList.add("on");
+            }
+            function update() {
+                const on = visible();
+                strip.classList.toggle("show", on);
+                if (on && !timer) { tick(); timer = setInterval(tick, 500); rot = setInterval(rotate, 3000); }
+                if (!on && timer) { clearInterval(timer); clearInterval(rot); timer = 0; }
+            }
+            let preMute = 0.8;
+            $("miniMute").onclick = () => {
+                const p = api(), st = p && p.state(); if (!st) return;
+                if (st.vol > 0) { preMute = st.vol; p.vol(0); $("miniVol").value = 0; } else { p.vol(preMute || 0.8); $("miniVol").value = Math.round((preMute || 0.8) * 100); }
+                paintRange($("miniVol"));
+                $("miniMute").classList.toggle("off", st.vol > 0);
+            };
+            if (!window.documentPictureInPicture) $("miniPop").hidden = true;
+            $("miniPop").onclick = () => { if (typeof popOutMusic === "function") popOutMusic(); };
+            $("miniArrow").onclick = () => strip.classList.toggle("shut");
+            $("miniPp").onclick = () => { const p = api(); p && p.toggle(); setTimeout(tick, 80); };
+            $("miniNext").onclick = () => { const p = api(); p && p.next(); };
+            $("miniPrev").onclick = () => { const p = api(); p && p.prev(); };
+            $("miniSeek").addEventListener("input", e => { dragSeek = true; paintRange(e.target); });
+            $("miniSeek").addEventListener("change", e => { const p = api(); p && p.seek(e.target.value / 1000); dragSeek = false; });
+            $("miniVol").addEventListener("input", e => { dragVol = true; paintRange(e.target); const p = api(); p && p.vol(e.target.value / 100); });
+            $("miniVol").addEventListener("change", () => { dragVol = false; });
+            new MutationObserver(update).observe(mf(), { attributes: true, attributeFilter: ["class", "data-started"] });
+            setInterval(update, 1500);
+        })();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Classroom</title>
+<link rel="icon" type="image/x-icon" href="/images/icons/googleclassroom.ico">
+<link rel="stylesheet" href="/css/icons.css">
+<link rel="stylesheet" href="/css/chat.css?v=chat-update-4">
+<script src="/socket.io/socket.io.js"></script>
+<script src="/storage/js/new.js?v=6"></script>
+<script src="https://unpkg.com/twemoji@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script src="/js/cap.min.js"></script>
+</head>
+<body>
+
+<div class="auth on" id="auth">
+  <div class="auth-layout">
+  <form class="card" id="authForm" method="post" action="/api/login">
+    <div class="auth-brand"><span>xy<em>lora</em></span><span class="auth-brand-section">/ chat</span></div>
+    <h1>Sign in to chat</h1>
+    <div class="tabs" aria-label="Account options">
+      <button type="button" id="tabLogin" class="on" aria-pressed="true">Sign in</button>
+      <button type="button" id="tabReg" aria-pressed="false">Create account</button>
+    </div>
+    <label class="auth-label" for="authUser">Username</label>
+    <input id="authUser" name="username" placeholder="Your username" autocomplete="username" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" title="2-20 letters, numbers, underscores" required>
+    <label class="auth-label" for="authPass">Password</label>
+    <input id="authPass" name="password" type="password" placeholder="Your password" autocomplete="current-password" maxlength="100" required>
+    <div id="capWrap" class="auth-verification" style="display:none">
+      <p>Complete the verification to continue.</p>
+      <cap-widget id="capWidget" data-cap-api-endpoint="/api/captcha" data-cap-theme="dark"></cap-widget>
+    </div>
+    <div class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></div>
+    <button class="btn" id="authGo" type="submit">Sign in</button>
+    <noscript><p class="auth-note">JavaScript is required to log in.</p></noscript>
+  </form>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div><span>xy<em>lora</em></span><small>chat</small></div>
+    </div>
+    <div class="seclabel">channels</div>
+    <div class="list shrink" id="chanList"></div>
+    <div class="seclabel">friends<button id="addFriendBtn" title="find people"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7v14"/></svg></button></div>
+    <div class="list grow" id="dmList"></div>
+    <div class="seclabel">groups<button id="addGroupBtn" title="create group"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7v14"/></svg></button></div>
+    <div class="list grow" id="groupList"></div>
+    <div class="me">
+      <button class="my-profile" id="myProfileBtn" type="button" aria-label="View your profile">
+        <span class="av" id="myAv"></span>
+        <span class="who">
+          <b id="myName"></b>
+          <small id="myStatus">online</small>
+        </span>
+      </button>
+      <button class="ibtn" id="settingsBtn" title="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></svg></button>
+    </div>
+  </aside>
+  <main class="chat">
+    <header class="top">
+      <span id="topIcon"></span>
+      <div class="top-title"><b id="topName"></b><small id="topDescription"></small></div>
+      <span class="sp"></span>
+      <button class="ibtn" id="peopleBtn" title="members"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 21a8 8 0 0 1 10.434-7.62"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></g></svg></button>
+      <span id="topActs" style="display:flex;gap:4px"></span>
+    </header>
+    <div class="msgs" id="msgs"></div>
+    <button class="pill" id="scrollPill">jump to latest</button>
+    <div class="typing-status" id="typingStatus" aria-live="polite"></div>
+    <div id="replyComposer" class="reply-composer" hidden><span>Replying to <strong id="replyComposerName"></strong></span><button type="button" id="cancelReply" aria-label="Cancel reply">×</button></div>
+    <footer class="entry">
+      <input id="entryInput" placeholder="message general" autocomplete="off" maxlength="2000">
+      <button class="send" id="sendBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904zM6 12h16"/></svg></button>
+    </footer>
+  </main>
+  <aside class="people" id="people">
+    <div class="label" id="panelLabel">online - 0</div>
+    <div id="panelList"></div>
+  </aside>
+</div>
+
+<div class="overlay" id="profileOv">
+  <div class="sheet profile-sheet" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="profile-cover">
+      <span>MEMBER PROFILE</span>
+      <button class="ibtn" type="button" data-close aria-label="Close profile"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="profile-content">
+      <div class="profile-heading">
+        <span class="av profile-avatar" id="profileAvatar"></span>
+        <div class="profile-identity"><h2 id="profileTitle"></h2><span id="profileHandle"></span><small id="profileStatus"></small></div>
+      </div>
+      <div id="profileView">
+        <div class="profile-details">
+          <div class="profile-about"><h3>About me</h3><p id="profileBio"></p></div>
+          <div class="profile-joined"><h3>Member since</h3><p id="profileJoined"></p></div>
+          <div class="profile-listening" id="profileListening" hidden><h3>Listening to</h3><p id="profileSong"></p></div>
+        </div>
+        <button class="sbtn profile-action" id="profileAction" type="button"></button>
+      </div>
+      <form id="profileForm" style="display:none">
+        <label for="profileDisplayName">Display name <small>Leave blank to use your username</small></label>
+        <input id="profileDisplayName" maxlength="32" autocomplete="off">
+        <label for="profileBioInput">Bio <small>Up to 240 characters</small></label>
+        <textarea id="profileBioInput" maxlength="240" rows="3"></textarea>
+        <div class="profile-options">
+          <div><label for="profileFont">Name font</label><select id="profileFont"><option value="default">Default</option><option value="modern">Modern</option><option value="serif">Classic serif</option><option value="mono">Monospace</option><option value="bold-italic">Bold italic</option><option value="rounded">Rounded</option><option value="script">Script</option><option value="headline">Headline</option><option value="futuristic">Futuristic</option><option value="engraved">Engraved</option></select></div>
+          <div><label for="profileColor">Name color</label><input id="profileColor" type="color" value="#e8f2ee"></div>
+        </div>
+        <div class="profile-font-grid" id="profileFontGrid" aria-label="Font previews"></div>
+        <div class="profile-preview">Preview <strong id="profilePreview"></strong></div>
+        <div class="profile-feedback" id="profileFeedback" role="status" aria-live="polite"></div>
+        <div class="profile-form-actions"><button class="sbtn ghost" id="profileCancel" type="button">Cancel</button><button class="sbtn" id="profileSave" type="submit">Save changes</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="messageMenu" class="message-menu" role="group" aria-label="Message options" hidden></div>
+<div id="userMenu" class="message-menu" role="group" aria-label="User options" hidden></div>
+
+<div class="overlay" id="userOv">
+  <div class="sheet">
+    <h2><span id="userOvTitle">find people</span><button class="ibtn" data-close><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6 6 18M6 6l12 12"/></svg></button></h2>
+    <div class="field"><input id="userSearch" placeholder="search usernames"><button class="sbtn ghost" id="userSearchGo">search</button></div>
+    <div id="userResults"></div>
+  </div>
+</div>
+
+<div class="overlay" id="jumpOv">
+  <div class="sheet small">
+    <h2>go to<button class="ibtn" data-close><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6 6 18M6 6l12 12"/></svg></button></h2>
+    <div class="field"><input id="jumpSearch" placeholder="type a channel, dm or group"></div>
+    <div id="jumpList"></div>
+  </div>
+</div>
+
+<div class="overlay confirm" id="inputOv">
+  <div class="sheet small">
+    <h2 id="inputTitle">name it</h2>
+    <div class="field"><input id="inputField" placeholder=""><button class="sbtn" id="inputGo">create</button></div>
+    <div class="field" style="justify-content:flex-end;margin-bottom:0">
+      <button class="sbtn ghost" id="inputNo">cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOv">
+  <div class="sheet settings-sheet">
+    <h2>settings<button class="ibtn" data-close><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6 6 18M6 6l12 12"/></svg></button></h2>
+    <div class="tabs"><button id="stAcc" class="on">my account</button><button id="stStaff" style="display:none">staff</button></div>
+    <div id="accTab">
+      <div class="acrow">
+        <span class="av" id="setAv" style="width:52px;height:52px;font-size:22px"></span>
+        <div>
+          <b id="setName" style="font-size:15px"></b>
+          <div style="color:var(--muted);font-size:12px" id="setRole"></div>
+        </div>
+      </div>
+      <label class="sbtn ghost" style="display:inline-block;width:auto;margin-bottom:14px;cursor:pointer">change pfp<input type="file" id="avFile" accept="image/*" hidden></label>
+      <h3>sounds</h3>
+      <div class="togglerow"><span>Mention sound<small>Play a sound when someone mentions you</small></span><button class="sbtn" id="beepBtn">on</button></div>
+      <div class="sound-setting"><label for="pingVolume">Notification volume</label><input id="pingVolume" type="range" min="0" max="100" step="5"><button class="sbtn ghost" type="button" id="previewSound">Preview</button></div>
+      <h3>appearance</h3>
+      <div class="togglerow"><span>Compact messages<small>Reduce spacing between messages on this device</small></span><button class="sbtn ghost" type="button" id="compactBtn"></button></div>
+      <h3>change password</h3>
+      <form id="passForm">
+        <div class="field"><input id="curPass" type="password" placeholder="current password" autocomplete="current-password"></div>
+        <div class="field"><input id="newPass" type="password" placeholder="new password" autocomplete="new-password"><button class="sbtn" type="submit">save</button></div>
+      </form>
+      <h3>session</h3>
+      <button class="sbtn warn" id="logoutBtn">log out</button>
+    </div>
+    <div id="staffTab" style="display:none">
+      <div class="admin-heading"><h3>Moderation</h3><p>Manage chat access and accounts.</p></div>
+      <section class="admin-section"><h4>Chat controls</h4>
+        <div class="togglerow"><span>Chat lock<small>Prevent members from sending messages</small></span><button class="sbtn" id="lockBtn">unlocked</button></div>
+        <div class="togglerow"><span>Registration<small>Allow new accounts to sign up</small></span><button class="sbtn" id="regBtn">on</button></div>
+      </section>
+      <section class="admin-section"><h4>Find a user</h4>
+        <div class="field"><input id="modSearch" placeholder="Search by username" aria-label="Search users"><button class="sbtn ghost" id="modGo">Search</button></div>
+        <div id="modResults"></div>
+      </section>
+      <section class="admin-section admin-danger"><h4>Remove messages</h4><p>Remove all messages sent by a user.</p>
+        <div class="field"><input id="wipeUser" placeholder="Username" aria-label="Username whose messages to remove"><button class="sbtn warn" id="wipeBtn">Wipe messages</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="overlay confirm" id="confirmOv">
+  <div class="sheet">
+    <h2>are you sure?</h2>
+    <p id="confirmTxt"></p>
+    <div class="field">
+      <button class="sbtn ghost" id="confirmNo">cancel</button>
+      <button class="sbtn warn" id="confirmYes">do it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/storage/js/chat.js?v=chat-update-4"></script>
+    <script>
+        (async function() {
+            const adFreeKey = localStorage.getItem("adFreeKey");
+            if (adFreeKey) {
+                if (localStorage.getItem("adFreeKeyValidated") === adFreeKey) return;
+                try {
+                    const res = await fetch('/validate-key', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ key: adFreeKey })
+                    });
+                    if (!res.ok) throw new Error('Server error');
+                    const data = await res.json();
+                    if (data.success) {
+                        localStorage.setItem("adFreeKeyValidated", adFreeKey);
+                        console.log('yay u have premium');
+                        return;
+                    }
+                    console.log('stop larping premium');
+                    localStorage.removeItem('adFreeKey');
+                    localStorage.removeItem('adFreeKeyValidated');
+                } catch (err) {}
+            }
+            console.log('imagine not having premium');
+        })();
+    </script>
+<script src="/js/site-ads.js?v=13" defer></script>
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrambleTextPlugin.min.js"></script>
+<script src="/js/xylora-text.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <title>Xylora</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; color: #fff; font: 14px/1.45 system-ui, sans-serif; }
+        #client { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        #splash {
+            position: fixed;
+            z-index: 2;
+            inset: 0;
+            overflow: hidden;
+            background: #080b08;
+            transition: opacity 450ms ease, visibility 450ms ease;
+        }
+        #splash img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; animation: splash-drift 24s ease-in-out infinite alternate; }
+        #splash::after {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 40%, transparent 35%, #0a061430 72%, #05030a90 100%), linear-gradient(180deg, transparent 55%, #07050ccc 100%);
+            content: "";
+            pointer-events: none;
+        }
+        @keyframes splash-drift { from { transform: scale(1.01); } to { transform: scale(1.055); } }
+        #splash.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+        #loader {
+            position: absolute;
+            z-index: 1;
+            top: 62%;
+            left: 50%;
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            transform: translate(-50%, -50%);
+        }
+        .pixel-spinner { position: relative; width: 40px; height: 40px; animation: spin 900ms steps(8) infinite; }
+        .pixel-spinner i { position: absolute; top: 15px; left: 15px; width: 10px; height: 10px; background: #fff; }
+        .pixel-spinner i:nth-child(1) { transform: translateY(-15px); background: #b7ee76; }
+        .pixel-spinner i:nth-child(2) { transform: translate(11px, -11px); background: #a3d85e; }
+        .pixel-spinner i:nth-child(3) { transform: translateX(15px); background: #8bc34a; }
+        .pixel-spinner i:nth-child(4) { transform: translate(11px, 11px); background: #74a83d; }
+        .pixel-spinner i:nth-child(5) { transform: translateY(15px); background: #659338; }
+        .pixel-spinner i:nth-child(6) { transform: translate(-11px, 11px); background: #74a83d; }
+        .pixel-spinner i:nth-child(7) { transform: translateX(-15px); background: #8bc34a; }
+        .pixel-spinner i:nth-child(8) { transform: translate(-11px, -11px); background: #a3d85e; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #load-error {
+            position: fixed;
+            z-index: 3;
+            right: 12px;
+            bottom: 12px;
+            left: 12px;
+            max-width: 560px;
+            margin: auto;
+            padding: 10px 14px;
+            border: 1px solid #ef444466;
+            background: #111c;
+            color: #fecaca;
+            text-align: center;
+        }
+        #load-error[hidden] { display: none; }
+        #load-info { position: absolute; z-index: 1; top: calc(62% + 40px); left: 50%; width: min(320px, 80vw); transform: translateX(-50%); text-align: center; color: #fff; font: 13px sans-serif; text-shadow: 0 1px 3px #000; }
+        #load-bar { height: 6px; margin: 6px 0; background: #0006; border: 1px solid #fff4; }
+        #load-bar > div { width: 0; height: 100%; background: #8bc34a; transition: width .2s; }
+        #load-retry { margin-left: 8px; }
+        .orbit { position: relative; display: block; width: 44px; height: 44px; border: 2px solid #c5fbaa24; border-radius: 50%; box-shadow: 0 0 14px #87db4b22, inset 0 0 10px #87db4b18; }
+        .orbit i { position: absolute; inset: 0; opacity: 0; transform: rotate(225deg); animation: orbit 3.6s infinite cubic-bezier(.2,.6,.4,.9); }
+        .orbit i::after { content: ""; position: absolute; top: 0; left: 50%; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: #8bf04a; box-shadow: 0 0 6px #8bf04a99; }
+        .orbit i:nth-child(2) { animation-delay: 240ms; }
+        .orbit i:nth-child(3) { animation-delay: 480ms; }
+        .orbit i:nth-child(4) { animation-delay: 720ms; }
+        .orbit i:nth-child(5) { animation-delay: 960ms; }
+        @keyframes orbit {
+            0% { transform: rotate(225deg); opacity: 1; animation-timing-function: ease-out; }
+            7% { transform: rotate(345deg); animation-timing-function: linear; }
+            30% { transform: rotate(455deg); animation-timing-function: ease-in-out; }
+            39% { transform: rotate(690deg); animation-timing-function: linear; }
+            70% { transform: rotate(815deg); opacity: 1; animation-timing-function: ease-out; }
+            75% { transform: rotate(945deg); animation-timing-function: ease-out; }
+            76% { transform: rotate(945deg); opacity: 0; }
+            100% { transform: rotate(945deg); opacity: 0; }
+        }
+        #load-bar { position: relative; overflow: hidden; border-radius: 3px; }
+        #load-bar > div { background: linear-gradient(90deg, #5fb82a, #9cf55a); }
+        #load-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, #fff6, transparent); animation: sheen 1.4s infinite linear; }
+        @keyframes sheen { from { left: -40%; } to { left: 100%; } }
+        #load-text::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.4s steps(4) infinite; }
+        @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+        #loader { top: 72%; width: 64px; height: 64px; }
+        .orbit { width: 46px; height: 46px; border-color: #b8ffb045; box-shadow: 0 0 25px #5ef08f55, inset 0 0 16px #5ef08f20; }
+        .orbit i::after { background: #b8ffc8; box-shadow: 0 0 10px #5ef08f; }
+        #load-info { top: calc(72% + 38px); width: min(300px, 75vw); color: #f2fff5; font-size: 12px; font-weight: 600; letter-spacing: .09em; }
+        #load-bar { height: 4px; margin: 0 0 12px; background: #071321c9; border: 0; border-radius: 6px; box-shadow: 0 1px 5px #0008; }
+        #load-bar > div { border-radius: inherit; background: linear-gradient(90deg, #2fae4e, #9cf55a, #ffd76a); box-shadow: 0 0 10px #5ef08f88; transition: width .45s ease; }
+        @media (prefers-reduced-motion: reduce) {
+            #splash img, .pixel-spinner, .orbit i, #load-bar::after, #load-text::after { animation: none; }
+            .orbit i:first-child { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <iframe id="client" title="Xylora" allow="fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write; microphone" allowfullscreen></iframe>
+    <div id="splash" role="status" aria-label="Loading">
+        <img src="/apps/g263-splash2.webp" alt="" fetchpriority="high">
+        <div id="loader" aria-label="Loading">
+            <span class="orbit" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div id="load-info"><div id="load-bar"><div></div></div><span id="load-text">Starting...</span> <button id="load-retry" hidden onclick="location.reload()">Retry</button></div>
+    </div>
+    <p id="load-error" role="status" hidden></p>
+    <script>
+        window.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[sdpgfhjklorubey]$/i.test(e.key)) e.preventDefault();
+        }, true);
+        window.addEventListener('beforeunload', function (e) { e.preventDefault(); e.returnValue = ''; });
+    </script>
+    <script>
+        const clientFrame = document.getElementById("client");
+        const splash = document.getElementById("splash");
+        const loadError = document.getElementById("load-error");
+        const xyloraServerName = "XyloraMC - On your link";
+        const worldsDatabaseName = "_net_lax1dude_eaglercraft_v1_8_internal_PlatformFilesystem_1_8_8_worlds";
+        const byteEncoder = new TextEncoder();
+
+        function encodeNbtString(value) {
+            const encoded = byteEncoder.encode(value);
+            if (encoded.length > 65535) throw new Error("NBT string is too long");
+            return [encoded.length >> 8, encoded.length & 255, ...encoded];
+        }
+
+        function encodeXyloraServerEntry(relayAddress) {
+            const bytes = [];
+            const stringTag = (name, value) => {
+                bytes.push(8, ...encodeNbtString(name), ...encodeNbtString(value));
+            };
+            stringTag("connectionMode", "relay");
+            stringTag("ip", relayAddress);
+            bytes.push(1, ...encodeNbtString("hidden"), 0);
+            bytes.push(1, ...encodeNbtString("acceptTextures"), 1);
+            stringTag("name", xyloraServerName);
+            bytes.push(0);
+            return new Uint8Array(bytes);
+        }
+
+        function enableLowCostShader(optionsData) {
+            if (!optionsData) return null;
+            const data = optionsData instanceof ArrayBuffer
+                ? new Uint8Array(optionsData)
+                : new Uint8Array(optionsData.buffer, optionsData.byteOffset, optionsData.byteLength);
+            const options = new TextDecoder().decode(data);
+            const forced = { eaglerOptimizedShader: "true", simulationDistance: "4", enableVsync: "false", maxFps: "260", graphicsMode: "0", fancyGraphics: "false", particles: "2", entityShadows: "false", renderClouds: "\"false\"", biomeBlendRadius: "0", mipmapLevels: "0" };
+            let updated = options;
+            for (const [key, value] of Object.entries(forced)) {
+                const pattern = new RegExp(`^${key}:.*$`, "m");
+                updated = pattern.test(updated)
+                    ? updated.replace(pattern, `${key}:${value}`)
+                    : `${updated.replace(/\n?$/, "\n")}${key}:${value}\n`;
+            }
+            return updated === options ? null : byteEncoder.encode(updated).buffer;
+        }
+
+        function readNbtString(data, cursor) {
+            const length = (data[cursor.offset++] << 8) | data[cursor.offset++];
+            const value = new TextDecoder().decode(data.subarray(cursor.offset, cursor.offset + length));
+            cursor.offset += length;
+            return value;
+        }
+
+        function skipNbtPayload(type, data, cursor) {
+            const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+            const readLength = () => {
+                const length = view.getInt32(cursor.offset);
+                cursor.offset += 4;
+                if (length < 0) throw new Error("Invalid NBT length");
+                return length;
+            };
+            switch (type) {
+                case 1: cursor.offset += 1; break;
+                case 2: cursor.offset += 2; break;
+                case 3: case 5: cursor.offset += 4; break;
+                case 4: case 6: cursor.offset += 8; break;
+                case 7: cursor.offset += readLength(); break;
+                case 8: readNbtString(data, cursor); break;
+                case 9: {
+                    const elementType = data[cursor.offset++];
+                    const length = readLength();
+                    for (let i = 0; i < length; i++) skipNbtPayload(elementType, data, cursor);
+                    break;
+                }
+                case 10:
+                    while (true) {
+                        const childType = data[cursor.offset++];
+                        if (childType === 0) break;
+                        readNbtString(data, cursor);
+                        skipNbtPayload(childType, data, cursor);
+                    }
+                    break;
+                case 11: cursor.offset += readLength() * 4; break;
+                case 12: cursor.offset += readLength() * 8; break;
+                default: throw new Error(`Unsupported NBT tag type: ${type}`);
+            }
+            if (cursor.offset > data.length) throw new Error("Truncated NBT data");
+        }
+
+        function parseServerCompound(data, cursor) {
+            const fields = {};
+            while (true) {
+                const type = data[cursor.offset++];
+                if (type === 0) return fields;
+                const name = readNbtString(data, cursor);
+                if (type === 8 && (name === "name" || name === "ip" || name === "connectionMode")) {
+                    fields[name] = readNbtString(data, cursor);
+                } else if (type === 1 && (name === "hidden" || name === "acceptTextures")) {
+                    fields[name] = data[cursor.offset++];
+                } else {
+                    skipNbtPayload(type, data, cursor);
+                }
+            }
+        }
+
+        function addXyloraServer(data, relayAddress) {
+            const entry = encodeXyloraServerEntry(relayAddress);
+            if (!data) {
+                const prefix = new Uint8Array([10, 0, 0, 9, 0, 7, 115, 101, 114, 118, 101, 114, 115, 10, 0, 0, 0, 1]);
+                const result = new Uint8Array(prefix.length + entry.length + 1);
+                result.set(prefix);
+                result.set(entry, prefix.length);
+                return result;
+            }
+
+            const source = data instanceof ArrayBuffer
+                ? new Uint8Array(data)
+                : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+            const cursor = { offset: 0 };
+            if (source[cursor.offset++] !== 10) throw new Error("Invalid server list NBT root");
+            readNbtString(source, cursor);
+            let listTagStart = -1;
+            let listCountOffset = -1;
+            let listEnd = -1;
+            let listEntries = [];
+            let rootEndOffset = -1;
+            while (cursor.offset < source.length) {
+                const tagStart = cursor.offset;
+                const type = source[cursor.offset++];
+                if (type === 0) {
+                    rootEndOffset = tagStart;
+                    break;
+                }
+                const name = readNbtString(source, cursor);
+                if (name !== "servers" || type !== 9) {
+                    skipNbtPayload(type, source, cursor);
+                    continue;
+                }
+                listTagStart = tagStart;
+                const elementType = source[cursor.offset++];
+                listCountOffset = cursor.offset;
+                const count = new DataView(source.buffer, source.byteOffset, source.byteLength)
+                    .getInt32(listCountOffset);
+                cursor.offset += 4;
+                if (elementType !== 10 || count < 0) throw new Error("Invalid server list entry format");
+                for (let i = 0; i < count; i++) {
+                    const entryStart = cursor.offset;
+                    const fields = parseServerCompound(source, cursor);
+                    listEntries.push({
+                        data: source.slice(entryStart, cursor.offset),
+                        name: fields.name,
+                        ip: fields.ip,
+                        connectionMode: fields.connectionMode,
+                        hidden: fields.hidden,
+                        acceptTextures: fields.acceptTextures,
+                    });
+                }
+                listEnd = cursor.offset;
+            }
+
+            const exactEntryExists = listEntries.some((item) =>
+                item.name === xyloraServerName
+                && item.connectionMode === "relay"
+                && item.ip === relayAddress
+                && item.hidden === 0
+                && item.acceptTextures === 1
+            );
+            if (exactEntryExists) return null;
+
+            listEntries = listEntries.filter((item) => item.name !== xyloraServerName);
+            listEntries.unshift({ data: entry });
+            const newCount = new Uint8Array(4);
+            new DataView(newCount.buffer).setInt32(0, listEntries.length);
+            const content = [];
+            if (listTagStart >= 0) {
+                content.push(
+                    source.slice(0, listTagStart),
+                    source.slice(listTagStart, listCountOffset),
+                    newCount,
+                    ...listEntries.map((item) => item.data),
+                    source.slice(listEnd)
+                );
+            } else {
+                if (rootEndOffset < 0) throw new Error("Server list NBT is missing its root terminator");
+                const listHeader = new Uint8Array([9, 0, 7, 115, 101, 114, 118, 101, 114, 115, 10]);
+                content.push(
+                    source.slice(0, rootEndOffset),
+                    listHeader,
+                    newCount,
+                    ...listEntries.map((item) => item.data),
+                    source.slice(rootEndOffset)
+                );
+            }
+            const length = content.reduce((total, part) => total + part.length, 0);
+            const output = new Uint8Array(length);
+            let offset = 0;
+            for (const part of content) {
+                output.set(part, offset);
+                offset += part.length;
+            }
+            return output;
+        }
+
+        async function configureXyloraServer() {
+            const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+            const host = location.host;
+            const relayAddress = `${scheme}//${host}/minecraft?target=${encodeURIComponent(`${host}/play`)}`;
+            const openRequest = indexedDB.open(worldsDatabaseName);
+            openRequest.onupgradeneeded = () => {
+                const database = openRequest.result;
+                if (!database.objectStoreNames.contains("filesystem")) {
+                    database.createObjectStore("filesystem", { keyPath: ["path"] });
+                }
+            };
+            const database = await new Promise((resolve, reject) => {
+                openRequest.onsuccess = () => resolve(openRequest.result);
+                openRequest.onerror = () => reject(openRequest.error || new Error("Unable to open client storage"));
+                openRequest.onblocked = () => reject(new Error("Client storage is busy"));
+            });
+            try {
+                if (!database.objectStoreNames.contains("filesystem")) {
+                    throw new Error("Client storage does not contain its filesystem");
+                }
+                await new Promise((resolve, reject) => {
+                    const transaction = database.transaction("filesystem", "readwrite");
+                    const store = transaction.objectStore("filesystem");
+                    transaction.oncomplete = resolve;
+                    transaction.onabort = () => reject(transaction.error || new Error("Unable to save the Xylora server"));
+                    transaction.onerror = () => reject(transaction.error || new Error("Unable to save the Xylora server"));
+                    const request = store.get(["servers.dat"]);
+                    request.onerror = () => reject(request.error || new Error("Unable to read the server list"));
+                    request.onsuccess = () => {
+                        try {
+                            const file = request.result;
+                            const updated = addXyloraServer(file?.data, relayAddress);
+                            if (updated) {
+                                store.put({
+                                    path: "servers.dat",
+                                    data: updated.buffer,
+                                });
+                            }
+                        } catch (error) {
+                            transaction.abort();
+                            reject(error);
+                        }
+                    };
+                });
+                const optionsTransaction = database.transaction("filesystem", "readwrite");
+                const optionsStore = optionsTransaction.objectStore("filesystem");
+                await new Promise((resolve, reject) => {
+                    optionsTransaction.oncomplete = resolve;
+                    optionsTransaction.onabort = () => reject(
+                        optionsTransaction.error || new Error("Unable to enable optimized shader rendering")
+                    );
+                    optionsTransaction.onerror = () => reject(
+                        optionsTransaction.error || new Error("Unable to enable optimized shader rendering")
+                    );
+                    const request = optionsStore.get(["options.txt"]);
+                    request.onerror = () => reject(request.error || new Error("Unable to read client video settings"));
+                    request.onsuccess = () => {
+                        try {
+                            const file = request.result;
+                            if (!file) return;
+                            const updated = enableLowCostShader(file.data);
+                            if (updated) optionsStore.put({ path: "options.txt", data: updated });
+                        } catch (error) {
+                            optionsTransaction.abort();
+                            reject(error);
+                        }
+                    };
+                });
+            } finally {
+                database.close();
+            }
+
+        }
+
+        try {
+            const relayStorageKey = "_eaglercraftX.relay.list.v3";
+            const savedRelays = localStorage.getItem(relayStorageKey);
+            const relays = savedRelays
+                ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(savedRelays), (character) => character.charCodeAt(0))))
+                : [{
+                    detected: "singleplayer",
+                    private: false,
+                    address: "wss://relay.eaglercraft.net",
+                    capability: "auto",
+                    name: "Eaglercraft Public",
+                }];
+            if (!Array.isArray(relays)) throw new Error("the saved relay list is not an array");
+
+            let relay = relays.find((entry) => entry.detected === "multiplayer" && (entry.name === "Xylora 26.3" || entry.name === "Xylora 26.2"))
+                || relays.find((entry) => entry.detected === "multiplayer"
+                    && entry.name === "Java Edition"
+                    && entry.address === "wss://relay.eaglercraft.net");
+            if (!relay) {
+                relay = { detected: "multiplayer", private: false, capability: "auto" };
+            } else {
+                relays.splice(relays.indexOf(relay), 1);
+            }
+            relay.name = "Xylora 26.3";
+            relay.address = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}`;
+            relay.detected = "multiplayer";
+            relay.private = false;
+            relay.capability = "auto";
+            relays.unshift(relay);
+
+            const encodedRelays = Array.from(new TextEncoder().encode(JSON.stringify(relays)), (byte) => String.fromCharCode(byte)).join("");
+            localStorage.setItem(relayStorageKey, btoa(encodedRelays));
+        } catch (error) {
+            console.error("Unable to configure the Xylora Eaglercraft relay", error);
+            loadError.hidden = false;
+            loadError.textContent = "The Xylora connection could not be configured automatically. Check browser storage permissions and reload.";
+        }
+        const loadBar = document.querySelector("#load-bar > div");
+        const loadText = document.getElementById("load-text");
+        const loadRetry = document.getElementById("load-retry");
+        let doneTimer = 0, sawProgress = false, hidden = false, lastProgress = Date.now();
+        function hideSplash() {
+            if (hidden) return;
+            hidden = true;
+            window.clearTimeout(doneTimer);
+            window.setTimeout(() => splash.classList.add("is-hidden"), 300);
+        }
+        clientFrame.addEventListener("load", () => {
+            window.setTimeout(() => { if (!sawProgress) hideSplash(); }, 8000);
+            window.setTimeout(hideSplash, 45000);
+        });
+        window.setInterval(() => {
+            if (!hidden && sawProgress && Date.now() - lastProgress > 20000 && loadRetry.hidden && loadBar.style.width !== "100%") {
+                loadText.textContent = "Slow connection, still loading...";
+            }
+        }, 2000);
+        window.addEventListener("message", (event) => {
+            if (event.origin !== location.origin) return;
+            const d = event.data;
+            if (d?.type === "xyloracraft:restore-focus") focusClient();
+            else if (d?.type === "xyloracraft:progress") {
+                sawProgress = true; lastProgress = Date.now();
+                const pct = d.total ? Math.min(100, Math.floor(d.loaded / d.total * 100)) : 0;
+                loadBar.style.width = pct + "%";
+                loadText.textContent = pct >= 100 ? "Starting the game" : "Loading " + pct + "%";
+                if (pct >= 100 && !doneTimer) doneTimer = window.setTimeout(hideSplash, 6000);
+            } else if (d?.type === "xyloracraft:ready") {
+                loadBar.style.width = "100%";
+                hideSplash();
+            } else if (d?.type === "xyloracraft:error") {
+                sawProgress = true;
+                loadText.textContent = "Download failed. Check your connection.";
+                loadRetry.hidden = false;
+            }
+        });
+        let frameStarted = false;
+        function startFrame() {
+            if (frameStarted) return;
+            frameStarted = true;
+            clientFrame.src = "/apps/g263-core.html?v=33";
+        }
+        window.setTimeout(startFrame, 2000);
+        configureXyloraServer()
+            .catch((error) => {
+                console.error("Unable to add Xylora to the Multiplayer server list", error);
+                loadError.hidden = false;
+                loadError.textContent = "Xylora could not be added to Multiplayer automatically. Check browser storage permissions and reload.";
+            })
+            .finally(startFrame);
+        function focusClient() {
+            try {
+                clientFrame.focus({ preventScroll: true });
+                const clientWindow = clientFrame.contentWindow;
+                clientWindow.focus();
+                const canvas = clientWindow.document.querySelector("canvas");
+                if (canvas) {
+                    if (!canvas.hasAttribute("tabindex")) canvas.tabIndex = -1;
+                    canvas.focus({ preventScroll: true });
+                }
+            } catch (error) {
+                console.warn("Unable to focus the XyloraCraft client", error);
+            }
+        }
+        window.addEventListener("focus", () => setTimeout(focusClient, 50));
+        clientFrame.addEventListener("load", () => setTimeout(focusClient, 1500));
+        document.addEventListener("pointerdown", focusClient, true);
+    </script>
+</body>
+</html>

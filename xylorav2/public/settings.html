@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Home - Classroom</title>
+  <link rel="stylesheet" href="css/icons.css" />
+  <style>
+    :root {
+      --bg: #070c0a;
+      --text: #e8f2ee;
+      --soft: #a9c4b6;
+      --accent: #5fae87;
+      --glass: rgba(10,18,14,0.62);
+      --item: rgba(255,255,255,0.04);
+      --line: rgba(95,174,135,0.22);
+      --field: rgba(0,0,0,0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: arial, helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    body::before {
+      background: url("/images/themes/xylora.webp") center/cover no-repeat;
+    }
+
+    body::after {
+      background: rgba(0,0,0,0.55);
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: min(880px, 94vw);
+      height: min(560px, 90vh);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    .nav {
+      width: 190px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 18px 12px;
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      padding: 4px 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--soft);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab .ic {
+      font-size: 16px;
+    }
+
+    .tab:hover {
+      background: var(--item);
+      color: var(--text);
+    }
+
+    .tab.on {
+      background: rgba(95,174,135,0.18);
+      color: var(--text);
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 22px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .main::-webkit-scrollbar {
+      display: none;
+    }
+
+    .page {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .page.on {
+      display: flex;
+    }
+
+    h2 {
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+
+    .item {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--item);
+    }
+
+    .item.col {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .desc {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--soft);
+    }
+
+    .ctl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctl.fill input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    select, input[type="url"], input[type="text"] {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--field);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: rgba(95,174,135,0.55);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(95,174,135,0.16);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: rgba(95,174,135,0.3);
+    }
+
+    .key {
+      min-width: 150px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--field);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #333;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .theme {
+      position: relative;
+      height: 84px;
+      border-radius: 10px;
+      background-color: #000;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .theme span {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      font-size: 11px;
+      text-shadow: 0 1px 3px #000, 0 0 8px #000;
+    }
+
+    .theme:hover {
+      transform: scale(1.04);
+    }
+
+    .theme.on {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #2f4a3d;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.18s, transform 0.18s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        flex-direction: column;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        border: 0;
+      }
+
+      .nav {
+        width: auto;
+        flex-direction: row;
+        padding: 8px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+      }
+
+      .brand, .tab span {
+        display: none;
+      }
+
+      .tab {
+        flex: 1;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .main {
+        padding: 14px;
+      }
+
+      .item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .item.row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div class="app">
+    <nav class="nav">
+      <div class="brand">settings</div>
+      <button class="tab on" data-t="cloak"><i class="ic ic-cloak"></i><span>cloak</span></button>
+      <button class="tab" data-t="panic"><i class="ic ic-panic"></i><span>panic</span></button>
+      <button class="tab" data-t="theme"><i class="ic ic-theme"></i><span>theme</span></button>
+      <button class="tab" data-t="browser"><i class="ic ic-browser"></i><span>browser</span></button>
+      <button class="tab" data-t="ads"><i class="ic ic-ads"></i><span>ads</span></button>
+    </nav>
+
+    <main class="main">
+      <section class="page on" id="cloak">
+        <h2>cloak</h2>
+        <div class="item col">
+          <div>
+            <div class="name">tab cloak</div>
+            <div class="desc">changes the tab title and icon. google classroom is the default.</div>
+          </div>
+          <div class="ctl fill">
+            <select id="preset" style="flex:1;">
+              <option value="googleclassroom">google classroom</option>
+              <option value="google">google</option>
+              <option value="bing">bing</option>
+              <option value="gmail">gmail</option>
+              <option value="desmos">desmos</option>
+              <option value="wikipedia">wikipedia</option>
+              <option value="chrometab">chrome new tab</option>
+              <option value="googledrive">google drive</option>
+              <option value="clever">clever</option>
+            </select>
+            <div class="preview">
+              <img id="favicon" src="" alt="">
+              <div class="name" id="title"></div>
+            </div>
+          </div>
+          <div class="ctl">
+            <button class="btn" id="savecloak">save</button>
+            <button class="btn" id="clearcloak">reset</button>
+          </div>
+        </div>
+        <div class="item row">
+          <div>
+            <div class="name">blob cloak</div>
+            <div class="desc">use a blob instead of about:blank</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="blob"><span class="slider"></span></label>
+        </div>
+        <div class="item row">
+          <div>
+            <div class="name">file cloak</div>
+            <div class="desc">download a html file that opens the site in a frame</div>
+          </div>
+          <button class="btn" id="download">download</button>
+        </div>
+      </section>
+
+      <section class="page" id="panic">
+        <h2>panic</h2>
+        <div class="item row">
+          <div>
+            <div class="name">panic key</div>
+            <div class="desc">press capture, then your combo. it gets copied and saved.</div>
+          </div>
+          <div class="ctl">
+            <div class="key" id="panickey">not set</div>
+            <button class="btn" id="capture">capture</button>
+            <button class="btn" id="clearkey">clear</button>
+          </div>
+        </div>
+        <div class="item col">
+          <div>
+            <div class="name">panic url</div>
+            <div class="desc">where the panic key sends you</div>
+          </div>
+          <div class="ctl fill">
+            <input type="url" id="panicurl" placeholder="https://www.google.com/" />
+            <button class="btn" id="saveurl">save</button>
+            <button class="btn" id="gonow">go now</button>
+          </div>
+        </div>
+        <div class="item row">
+          <div>
+            <div class="name">close protection</div>
+            <div class="desc">warn before reloading or closing the tab</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="warn"><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <section class="page" id="theme">
+        <h2>theme</h2>
+        <div class="item col">
+          <div class="themes" id="themes"></div>
+        </div>
+        <div class="item col">
+          <div>
+            <div class="name">custom background</div>
+            <div class="desc">paste an image url. refresh the page after changing themes.</div>
+          </div>
+          <div class="ctl fill">
+            <input type="url" id="bgurl" placeholder="custom background url" />
+            <button class="btn" id="savebg">save</button>
+            <button class="btn" id="clearbg">clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="browser">
+        <h2>browser</h2>
+        <div class="item row">
+          <div>
+            <div class="name">engine</div>
+            <div class="desc">which browsing engine to use</div>
+          </div>
+          <select id="engine">
+            <option value="normal">scramjet v1</option>
+            <option value="sjv2">scramjet v2</option>
+            <option value="uv">ultraviolet</option>
+          </select>
+        </div>
+        <div class="item row">
+          <div>
+            <div class="name">skip loading screen</div>
+            <div class="desc">skip the loading animation and go straight to the page</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="skip"><span class="slider"></span></label>
+        </div>
+        <div class="item row">
+          <div>
+            <div class="name">custom wisp server</div>
+            <div class="desc">use your own external wisp server (wss://...). leave empty for the default. reload open tabs after changing</div>
+          </div>
+          <div class="ctl">
+            <input id="wisp" type="text" placeholder="wss://example.com/wisp/" spellcheck="false" autocomplete="off">
+            <button class="btn" id="wispsave">save</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="ads">
+        <h2>ads</h2>
+        <div class="item col">
+          <div>
+            <div class="name">disable ads</div>
+            <div class="desc" id="adstatus"></div>
+          </div>
+          <div class="ctl fill">
+            <input type="text" id="adkey" placeholder="enter your key" />
+            <button class="btn" id="adon">activate</button>
+            <button class="btn" id="adoff">clear</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id)
+    const ls = localStorage
+    const defurl = 'https://www.google.com/'
+    const adhint = 'enter a key to disable ads. u can buy premium or boost the discord to get one'
+
+    const presets = {
+      google: { icon: 'images/icons/google.ico', title: 'google' },
+      bing: { icon: 'images/icons/bing.ico', title: 'bing' },
+      gmail: { icon: 'images/icons/gmail.ico', title: 'gmail' },
+      desmos: { icon: 'images/icons/desmos.ico', title: 'desmos | graphing calculator' },
+      googleclassroom: { icon: 'images/icons/googleclassroom.ico', title: 'home' },
+      wikipedia: { icon: 'images/icons/wikipedia.ico', title: 'wikipedia' },
+      chrometab: { icon: 'images/icons/chromenewtab.ico', title: 'new tab' },
+      googledrive: { icon: 'images/icons/googledrive.ico', title: 'my drive' },
+      clever: { icon: 'images/icons/clever.ico', title: 'clever' }
+    }
+
+    const themes = [
+      ['xylora', 'xylora.webp'],
+      ['forest', 'forest_v2.jpg'],
+      ['sunrise', 'sunrise.jpg'],
+      ['fog', 'fog.jpg'],
+      ['tulips', 'tulips.jpg'],
+      ['water', 'water.jpg'],
+      ['pikachu', 'pikachu.webp'],
+      ['bulbasaur', 'bulbasaur.jpg'],
+      ['flawlesstuneski', 'flawlesstuneski.png']
+    ]
+
+    let timer
+    function toast(txt, ms = 1500) {
+      const el = $('toast')
+      el.textContent = txt
+      el.classList.add('show')
+      clearTimeout(timer)
+      timer = setTimeout(() => el.classList.remove('show'), ms)
+    }
+
+    function fixurl(v) {
+      v = v.trim()
+      return /^https?:\/\//i.test(v) ? v : 'https://' + v
+    }
+
+    function save(blob, name) {
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = name
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    }
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab, .page').forEach(x => x.classList.remove('on'))
+        t.classList.add('on')
+        $(t.dataset.t).classList.add('on')
+      })
+    })
+
+    function preview() {
+      const p = presets[$('preset').value]
+      $('title').textContent = p ? p.title : 'unknown'
+      $('favicon').src = p ? p.icon : ''
+    }
+
+    function seticon(href) {
+      let link = document.querySelector("link[rel='icon']")
+      if (!link) {
+        link = document.createElement('link')
+        link.rel = 'icon'
+        document.head.appendChild(link)
+      }
+      link.href = href
+    }
+
+    function load() {
+      const saved = ls.getItem('tabCloakPreset')
+      $('preset').value = presets[saved] ? saved : 'googleclassroom'
+      preview()
+      $('panickey').textContent = ls.getItem('panicKey') || 'not set'
+      $('panicurl').value = ls.getItem('panicUrl') || defurl
+    }
+
+    $('preset').addEventListener('change', preview)
+
+    $('savecloak').addEventListener('click', () => {
+      ls.setItem('tabCloakPreset', $('preset').value)
+      preview()
+      toast('cloak preset saved')
+    })
+
+    $('clearcloak').addEventListener('click', () => {
+      $('preset').value = 'googleclassroom'
+      ls.setItem('tabCloakPreset', 'googleclassroom')
+      seticon(presets.googleclassroom.icon)
+      preview()
+      toast('cloak reset to google classroom')
+    })
+
+    $('download').addEventListener('click', () => {
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+  <title>Google</title>
+  <link rel="icon" href="https://www.google.com/favicon.ico" type="image/x-icon">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    iframe {
+      border: none;
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <iframe src="${location.origin}/index.html"></iframe>
+</body>
+</html>`
+      save(new Blob([html], { type: 'text/html' }), 'google.html')
+      toast('download started')
+    })
+
+    const order = ['Control', 'Alt', 'Shift', 'Meta']
+    const rank = k => (order.includes(k) ? order.indexOf(k) : 99)
+    const combo = keys => [...keys].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).join('+')
+
+    let capturing = false
+
+    $('capture').addEventListener('click', () => {
+      if (capturing) return
+      capturing = true
+      const keys = new Set()
+      let t
+      $('panickey').textContent = 'press combo...'
+
+      const done = () => {
+        document.removeEventListener('keydown', down)
+        document.removeEventListener('keyup', wait)
+        clearTimeout(t)
+        capturing = false
+        if (!keys.size) {
+          $('panickey').textContent = ls.getItem('panicKey') || 'not set'
+          toast('no keys captured')
+          return
+        }
+        const c = combo(keys)
+        navigator.clipboard?.writeText(c).catch(() => {})
+        ls.setItem('panicKey', c)
+        $('panickey').textContent = c
+        toast('captured & copied: ' + c)
+      }
+
+      const wait = () => {
+        clearTimeout(t)
+        t = setTimeout(done, 450)
+      }
+
+      const down = e => {
+        if (!e.key) return
+        keys.add(e.key)
+        $('panickey').textContent = combo(keys)
+        wait()
+      }
+
+      document.addEventListener('keydown', down)
+      document.addEventListener('keyup', wait)
+    })
+
+    $('clearkey').addEventListener('click', () => {
+      ls.removeItem('panicKey')
+      $('panickey').textContent = 'not set'
+      toast('panic key cleared')
+    })
+
+    const panicurl = () => $('panicurl').value.trim() || ls.getItem('panicUrl') || defurl
+
+    $('saveurl').addEventListener('click', () => {
+      const v = fixurl(panicurl())
+      ls.setItem('panicUrl', v)
+      $('panicurl').value = v
+      toast('panic url saved')
+    })
+
+    $('gonow').addEventListener('click', () => {
+      if (confirm('go to panic url now?')) location.href = panicurl()
+    })
+
+    $('panicurl').addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return
+      e.preventDefault()
+      $('saveurl').click()
+    })
+
+    const savedbg = ls.getItem('customBg')
+    if (savedbg) $('bgurl').value = savedbg
+
+    const clearon = () => document.querySelectorAll('.theme').forEach(x => x.classList.remove('on'))
+
+    themes.forEach(([name, file]) => {
+      const src = '/images/themes/' + file
+      const el = document.createElement('div')
+      el.className = 'theme' + (savedbg === src ? ' on' : '')
+      el.style.backgroundImage = `url('${src}')`
+      el.innerHTML = `<span>${name}</span>`
+      el.addEventListener('click', () => {
+        clearon()
+        el.classList.add('on')
+        $('bgurl').value = src
+        ls.setItem('customBg', src)
+        toast('background saved')
+      })
+      $('themes').appendChild(el)
+    })
+
+    $('savebg').addEventListener('click', () => {
+      const v = $('bgurl').value.trim()
+      if (!v) return
+      ls.setItem('customBg', v)
+      clearon()
+      toast('background saved')
+    })
+
+    $('clearbg').addEventListener('click', () => {
+      ls.removeItem('customBg')
+      $('bgurl').value = ''
+      clearon()
+      toast('background cleared')
+    })
+
+    const uv = ls.getItem('uv')
+    $('engine').value = uv === 'true' ? 'uv' : uv === 'normal' ? 'normal' : 'sjv2'
+
+    $('engine').addEventListener('change', e => {
+      const v = e.target.value
+      if (v === 'normal') ls.setItem('uv', 'normal')
+      else ls.setItem('uv', v === 'uv' ? 'true' : 'sjv2')
+      toast('engine set to ' + v)
+    })
+
+    $('wisp').value = ls.getItem('customWisp') || ''
+    $('wispsave').addEventListener('click', () => {
+      const v = $('wisp').value.trim()
+      if (!v) {
+        ls.removeItem('customWisp')
+        toast('using default wisp server')
+      } else if (/^wss?:\/\/[^\s/]+/i.test(v)) {
+        ls.setItem('customWisp', v)
+        toast('custom wisp server saved')
+      } else {
+        toast('url must start with wss:// or ws://', 2500)
+      }
+    })
+
+    function bindtoggle(id, key, on, off, store = v => (v ? 'true' : null)) {
+      const el = $(id)
+      el.checked = ls.getItem(key) === 'true'
+      el.addEventListener('change', () => {
+        const v = store(el.checked)
+        if (v === null) ls.removeItem(key)
+        else ls.setItem(key, v)
+        toast(el.checked ? on : off)
+      })
+    }
+
+    bindtoggle('warn', 'warningonclose', 'close protection enabled', 'close protection disabled')
+    bindtoggle('skip', 'skiploading', 'loading skipped', 'loading not skipped')
+    bindtoggle('blob', 'blobButton', 'blob mode enabled', 'blob mode disabled', v => String(v))
+
+    function adstate() {
+      $('adstatus').textContent = ls.getItem('adFreeKey') ? 'ad-free is active' : adhint
+    }
+
+    function adnote(msg) {
+      $('adstatus').textContent = msg
+      setTimeout(adstate, 3000)
+    }
+
+    function notifyAdFreeChange() {
+      window.dispatchEvent(new Event('xylora:ad-free-changed'))
+      if (window.parent !== window) window.parent.postMessage({ type: 'xylora:ad-free-changed' }, location.origin)
+    }
+
+    $('adon').addEventListener('click', async () => {
+      const key = $('adkey').value.trim()
+      if (!key) return adnote('you cant activate with an empty key stupid!')
+      try {
+        const res = await fetch('/validate-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key })
+        })
+        const data = await res.json()
+        if (data.success) {
+          ls.setItem('adFreeKey', key)
+          ls.setItem('adFreeKeyValidated', key)
+          notifyAdFreeChange()
+          adstate()
+        } else {
+          ls.removeItem('adFreeKey')
+          ls.removeItem('adFreeKeyValidated')
+          notifyAdFreeChange()
+          adnote('invalid key')
+        }
+      } catch {
+        adnote('error')
+      }
+    })
+
+    $('adoff').addEventListener('click', () => {
+      ls.removeItem('adFreeKey')
+      ls.removeItem('adFreeKeyValidated')
+      notifyAdFreeChange()
+      adnote('ad-free deactivated')
+    })
+
+    window.addEventListener('storage', e => {
+      if (['tabCloakPreset', 'panicKey', 'panicUrl'].includes(e.key)) load()
+    })
+
+    load()
+    adstate()
+  </script>
+
+  <script>
+    const cv = document.getElementById('stars')
+    const cx = cv.getContext('2d')
+    let w = cv.width = innerWidth
+    let h = cv.height = innerHeight
+
+    const stars = Array.from({ length: 200 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      o: Math.random() * 0.8 + 0.2
+    }))
+
+    function draw() {
+      cx.clearRect(0, 0, w, h)
+      const now = Date.now() / 1000
+      for (const s of stars) {
+        s.x += s.vx
+        s.y += s.vy
+        if (s.x < 0 || s.x > w) s.vx *= -1
+        if (s.y < 0 || s.y > h) s.vy *= -1
+        cx.beginPath()
+        cx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+        cx.fillStyle = `rgba(95,174,135,${s.o + Math.sin(now + s.x) * 0.1})`
+        cx.fill()
+      }
+      requestAnimationFrame(draw)
+    }
+
+    addEventListener('resize', () => {
+      w = cv.width = innerWidth
+      h = cv.height = innerHeight
+    })
+
+    draw()
+  </script>
+
+  <script src="/storage/js/new.js?v=6"></script>
+
+<script src="/js/site-ads.js?v=12" defer></script>
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrambleTextPlugin.min.js"></script>
+<script src="/js/xylora-text.js?v=2"></script>
+</body>
+</html>

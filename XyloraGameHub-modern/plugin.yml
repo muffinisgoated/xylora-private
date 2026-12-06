@@ -1,0 +1,38 @@
+name: XyloraGameHub
+main: wtf.xylora.gamehub.XyloraGameHub
+version: 2.0.0
+api-version: '1.13'
+author: Xylora
+description: Natural forest spawn, OneBlock progression and commands, co-op islands, and random teleport.
+commands:
+  hub:
+    description: Return to the Xylora spawn island.
+    usage: /hub
+  rtp:
+    description: Teleport to a safe random location in Survival.
+    usage: /rtp
+  survival:
+    description: Join Survival at a safe random location.
+    usage: /survival
+  set:
+    description: Create a named Survival home.
+    usage: /set home [name]
+  clan:
+    description: Create and manage Survival clans.
+    usage: /clan <create|invite|accept|leave|disband|info|friendlyfire>
+  ob:
+    description: OneBlock islands, co-op requests, and island levels.
+    usage: /ob <join|home|leave|invite|kick|reset|request|accept|deny|visit|level|help>
+    aliases: [oneblock]
+  commands:
+    description: Show a menu of all Xylora commands.
+    usage: /commands
+    aliases: [cmds]
+  prophunt:
+    description: Join Prop Hunt, invite friends, or leave.
+    usage: /prophunt <join|leave|invite <user>|accept>
+    aliases: [ph]
+permissions:
+  xyloragamehub.tp.bypass:
+    description: Allows staff to use /tp without target acceptance.
+    default: op

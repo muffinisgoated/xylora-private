@@ -1,0 +1,20 @@
+bridge-port: 18745
+max-active: 8
+cooldown-ticks: 40
+max-duration-ticks: 160
+min-tps: 16.0
+pack-url: "https://xylora.org/apps/xc/xylora-emotes-v4.zip"
+skin-folder: "/home/ubuntu/xylora/public/mcskins"
+preset-skin-folder: "../XyloraGameHub/skins"
+preload-skins: []
+emotes:
+  dance_caramel: Caramel
+  dance_club: Club Dance
+  dance_kick: Kick Dance
+  dance_backflip: Backflip
+  dance_potion: Potion Dance
+  waving: Wave
+  clap: Clap
+  point: Point
+  palm: Facepalm
+  crying: Cry

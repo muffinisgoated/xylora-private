@@ -1,0 +1,6 @@
+name: XyloraPartyModels
+main: wtf.xylora.partymodels.PartyModels
+version: 1.0.0
+api-version: '26.1'
+depend: [3DEngine]
+softdepend: [XyloraGameHub, XyloraHubGuard]

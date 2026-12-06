@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script data-xylora-hostname-guard>
+    (() => {
+      const host = location.hostname.toLowerCase().replace(/\.$/, '');
+      if (host.endsWith('.point2.cloud') || host.endsWith('.duclinh.net')) {
+        location.replace('/hostname-warning.html');
+      }
+    })();
+  </script>
+  <script>document.documentElement.setAttribute('data-xylora-ad-shell', '');</script>
+  <script src="/js/site-ads.js?v=13" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a110e">
+  <title>Xylora</title>
+  <link rel="icon" href="/images/icons/favicon.png" type="image/png">
+  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d0b;
+      --panel: #0e1612;
+      --panel-border: rgba(123, 183, 154, .14);
+      --text: #e4efe9;
+      --muted: #7e968c;
+      --icon: #84a094;
+      --icon-hover: #b4d0c2;
+      --active: #7ac39b;
+      --active-bg: rgba(122, 195, 155, .08);
+      --hover-bg: rgba(122, 195, 155, .08);
+      --tip-bg: #070c0a;
+      --tip-border: rgba(123, 183, 154, .16);
+      --low: #d98a8a;
+      --dock-w: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    .workspace {
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .browser {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--bg);
+    }
+
+    .music-frame {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .music-frame.full {
+      display: block;
+    }
+
+    /* ---- built-in mini player: floating pill ---- */
+    #mini-player {
+      --acc: #8fd4b0;
+      position: fixed; z-index: 30; top: 12px; left: 50%;
+      display: none; align-items: center; gap: 10px;
+      width: min(880px, calc(100vw - 20px)); height: 50px;
+      padding: 6px 8px 6px 6px; box-sizing: border-box;
+      border: 1px solid rgba(143,212,176,.35); border-radius: 999px;
+      background: linear-gradient(120deg, rgba(63,127,99,.24), rgba(20,52,37,.34));
+      box-shadow: 0 12px 34px rgba(0,0,0,.35), inset 0 1px rgba(200,255,225,.14);
+      color: #fff; font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif;
+      backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      transform: translate(-50%, calc(-100% - 30px)) scale(.94); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: transform .5s cubic-bezier(.2,.9,.25,1.05), opacity .3s ease, visibility 0s linear .5s, box-shadow .4s ease;
+    }
+    #mini-player.show { display: flex; transform: translate(-50%, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+    #mini-player.hidden { transform: translate(-50%, calc(-100% - 34px)) scale(.94); opacity: 0; visibility: hidden; pointer-events: none; }
+    #mini-player.playing { box-shadow: 0 12px 34px rgba(0,0,0,.35), 0 0 22px rgba(143,212,176,.16), inset 0 1px rgba(200,255,225,.14); }
+    #mini-player:hover { background: linear-gradient(120deg, rgba(95,174,135,.28), rgba(30,70,50,.4)); border-color: rgba(143,212,176,.55); }
+    #mini-player[hidden] { display: none; }
+    #mini-player::before {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+      background: linear-gradient(110deg, transparent 20%, rgba(190,255,220,.45) 45%, transparent 70%) 0 0/250% 100%;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: mini-shine 6s linear infinite; opacity: .7;
+    }
+    @keyframes mini-shine { to { background-position: -250% 0; } }
+
+    /* spinning record cover */
+    #mini-player .art {
+      position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle, #2b2f2d 0 30%, #141615 31% 100%);
+      box-shadow: 0 0 0 2px rgba(143,212,176,.4), 0 4px 12px rgba(0,0,0,.45);
+      animation: mini-spin 9s linear infinite; animation-play-state: paused;
+      display: grid; place-items: center;
+    }
+    #mini-player.playing .art { animation-play-state: running; }
+    #mini-player .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+    #mini-player .art img.on { opacity: 1; }
+    #mini-player .art::after {
+      content: ""; position: absolute; z-index: 2; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+      background: #121413; box-shadow: 0 0 0 2px #ffffff30, inset 0 1px 2px #000;
+    }
+    #mini-player .art::before {
+      content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 50%; pointer-events: none;
+      background: repeating-radial-gradient(circle, transparent 0 2px, #00000014 2px 3px), linear-gradient(135deg, #ffffff30, transparent 45%);
+    }
+    #mini-player #mini-art:not(:has(img))::before { content: "♪"; display: grid; place-items: center; color: var(--acc); font-size: 20px; background: none; }
+    @keyframes mini-spin { to { transform: rotate(360deg); } }
+
+    /* title / artist / lyric */
+    #mini-player .meta { display: flex; flex-direction: column; justify-content: center; min-width: 70px; max-width: 160px; flex: 0 1 160px; overflow: hidden; line-height: 1.2; }
+    #mini-player #mini-title, #mini-player #mini-artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #mini-player #mini-title { color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+    #mini-player #mini-artist { margin-top: 1px; color: #b7dcc8; font-size: 11px; font-weight: 600; }
+    #mini-player .mini-lyric { flex: 1 1 auto; min-width: 0; color: #d7f8e1; font-size: 12px; font-weight: 650; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+    #mini-player .mini-lyric:empty { display: block; }
+        #mini-player .mini-text-in { animation: mini-text-in .35s ease-out; }
+    @keyframes mini-text-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .mini-word { display: inline; color: rgba(225,255,236,.6); transition: color .2s ease, text-shadow .2s ease; }
+    .mini-word.wd, .mini-word.current { color: #d9ffe7; }
+    .mini-word.wd { text-shadow: 0 0 8px rgba(143,212,176,.5); }
+    #mini-player .mini-dots { display: inline-flex; gap: 4px; align-items: center; padding: 3px 0; }
+    #mini-player .mini-dots i { width: 4px; height: 4px; border-radius: 50%; background: #b9f5cf; animation: mini-dot 1.1s ease-in-out infinite; }
+    #mini-player .mini-dots i:nth-child(2) { animation-delay: .14s; }
+    #mini-player .mini-dots i:nth-child(3) { animation-delay: .28s; }
+    @keyframes mini-dot { 0%, 60%, 100% { opacity: .4; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+    /* equalizer */
+    #mini-player .eq { flex: none; display: flex; align-items: flex-end; gap: 2px; width: 16px; height: 15px; }
+    #mini-player .eq i { flex: 1; height: 25%; border-radius: 2px; background: var(--acc); box-shadow: 0 0 6px rgba(143,212,176,.5); transition: height .3s; }
+    #mini-player.playing .eq i { animation: mini-eq .9s ease-in-out infinite alternate; }
+    #mini-player.playing .eq i:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
+    #mini-player.playing .eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.5s; }
+    #mini-player.playing .eq i:nth-child(4) { animation-duration: .8s; animation-delay: -.2s; }
+    @keyframes mini-eq { 0% { height: 20%; } 50% { height: 100%; } 100% { height: 45%; } }
+
+    /* buttons */
+    #mini-player button {
+      flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+      border: 0; border-radius: 50%; background: transparent; color: #e3f7ec; cursor: pointer;
+      transition: transform .18s cubic-bezier(.2,1.4,.4,1), background .18s, color .18s;
+    }
+    #mini-player button:hover { color: #fff; background: rgba(143,212,176,.2); transform: scale(1.08); }
+    #mini-player button:active { transform: scale(.88); }
+    #mini-player button.clicked { animation: mini-click .34s ease-out; }
+    @keyframes mini-click { 35% { transform: scale(.82); } 70% { transform: scale(1.1); } }
+    #mini-player button svg { width: 15px; height: 15px; fill: currentColor; }
+    #mini-player .transport {
+      flex: none; display: flex; align-items: center; gap: 4px; padding: 3px; margin-left: 4px;
+      border-radius: 999px; background: rgba(8,24,16,.32); border: 1px solid rgba(143,212,176,.22);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.25);
+    }
+    #mini-player #mini-prev, #mini-player #mini-next { width: 32px; height: 32px; color: #cfeedd; }
+    #mini-player #mini-prev svg, #mini-player #mini-next svg { width: 17px; height: 17px; transition: transform .22s cubic-bezier(.2,1.4,.4,1); }
+    #mini-player #mini-prev:hover, #mini-player #mini-next:hover { transform: none; color: #fff; background: rgba(143,212,176,.18); }
+    #mini-player #mini-prev:hover svg { transform: translateX(-2px); }
+    #mini-player #mini-next:hover svg { transform: translateX(2px); }
+    #mini-player #mini-prev:active svg, #mini-player #mini-next:active svg { transform: scale(.82); }
+    #mini-player #mini-toggle {
+      position: relative; width: 36px; height: 36px;
+      background: radial-gradient(circle at 35% 28%, #d4fbe6 0, #9de0bc 45%, #6fbf96 100%); color: #06150d;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 4px rgba(20,80,50,.35), 0 3px 10px rgba(0,0,0,.35), 0 0 14px rgba(143,212,176,.35);
+    }
+    #mini-player #mini-toggle::after {
+      content: ""; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none;
+      border: 1.5px solid rgba(143,212,176,.55); opacity: 0;
+    }
+    #mini-player.playing #mini-toggle::after { animation: mini-ring 2.4s ease-out infinite; }
+    @keyframes mini-ring { 0% { opacity: .8; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.35); } }
+    #mini-player #mini-toggle:hover {
+      background: radial-gradient(circle at 35% 28%, #e6fff1 0, #b0ebcb 45%, #7ccca2 100%); color: #06150d; transform: scale(1.07);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 4px rgba(20,80,50,.3), 0 4px 14px rgba(0,0,0,.4), 0 0 20px rgba(143,212,176,.55);
+    }
+    #mini-player #mini-toggle svg { width: 16px; height: 16px; animation: mini-icon-pop .28s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes mini-icon-pop { 0% { transform: scale(.4) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+    /* volume */
+    #mini-player .volume { flex: none; display: flex; align-items: center; gap: 3px; padding-left: 8px; border-left: 1px solid rgba(143,212,176,.25); }
+    #mini-player .volume button { width: 28px; height: 28px; }
+    #mini-player input[type="range"] { appearance: none; -webkit-appearance: none; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+    #mini-player #mini-volume { width: 70px; height: 16px; }
+    #mini-player #mini-volume::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #d7f8e1 0 var(--progress, 0%), rgba(255,255,255,.22) var(--progress, 0%) 100%); }
+    #mini-player #mini-volume:hover::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--acc) 0 var(--progress, 0%), #ffffff30 var(--progress, 0%) 100%); }
+    #mini-player #mini-volume::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px #0008; transform: scale(0); transition: transform .15s; }
+    #mini-player #mini-volume:hover::-webkit-slider-thumb, #mini-player #mini-volume:active::-webkit-slider-thumb { transform: scale(1); }
+    #mini-player #mini-volume::-moz-range-track { height: 4px; border-radius: 4px; background: #ffffff30; }
+    #mini-player #mini-volume::-moz-range-progress { height: 4px; border-radius: 4px; background: #d7f8e1; }
+    #mini-player #mini-volume:hover::-moz-range-progress { background: var(--acc); }
+    #mini-player #mini-volume::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+
+    /* seek line hugging the bottom of the pill */
+    #mini-player #mini-seek { position: absolute; left: 28px; right: 28px; bottom: -6px; height: 12px; z-index: 3; }
+    #mini-player #mini-seek::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--acc) 0 var(--progress, 0%), rgba(255,255,255,.18) var(--progress, 0%) 100%); transition: height .15s; }
+    #mini-player #mini-seek:hover::-webkit-slider-runnable-track { height: 5px; }
+    #mini-player #mini-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(143,212,176,.35); opacity: 0; transition: opacity .15s; }
+    #mini-player #mini-seek:hover::-webkit-slider-thumb { opacity: 1; margin-top: -3px; }
+    #mini-player #mini-seek::-moz-range-track { height: 3px; border-radius: 3px; background: #ffffff22; }
+    #mini-player #mini-seek::-moz-range-progress { height: 3px; border-radius: 3px; background: var(--acc); }
+    #mini-player #mini-seek::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; }
+
+    /* pop-out / hide */
+    #mini-player .tools { flex: none; display: flex; align-items: center; gap: 2px; padding-left: 6px; border-left: 1px solid rgba(143,212,176,.25); }
+    #mini-player .tools button { width: 28px; height: 28px; }
+    #mini-player #mini-hide { background: rgba(143,212,176,.14); border: 1px solid rgba(143,212,176,.3); }
+    #mini-player #mini-hide:hover { background: rgba(143,212,176,.28); }
+    #mini-reveal {
+      position: fixed; z-index: 31; top: 0; left: 50%; display: grid; place-items: center; width: 48px; height: 24px; padding: 0;
+      border: 1px solid rgba(143,212,176,.4); border-top: 0; border-radius: 0 0 14px 14px;
+      background: linear-gradient(120deg, rgba(63,127,99,.3), rgba(20,52,37,.42));
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 22px rgba(0,0,0,.35); color: #fff; cursor: pointer;
+      transform: translate(-50%, -14px) scale(.8); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, height .2s, visibility 0s linear .3s;
+    }
+    #mini-reveal svg { width: 16px; height: 16px; fill: #fff; }
+    #mini-player.show.hidden + #mini-reveal { transform: translate(-50%, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition-delay: .16s, .16s, 0s, 0s; }
+    #mini-reveal:hover { height: 29px; box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 18px rgba(143,212,176,.3); }
+    #mini-reveal:active, #mini-reveal.clicked { transform: translate(-50%, 0) scale(.9); }
+
+    @media (max-width: 640px) {
+      #mini-player { gap: 6px; height: 48px; padding: 5px 6px 5px 5px; }
+      #mini-player .art { width: 36px; height: 36px; }
+      #mini-player .meta { flex-basis: 120px; }
+      #mini-player .mini-lyric { font-size: 11px; }
+      #mini-player #mini-pop, #mini-player .eq { display: none; }
+      #mini-player #mini-volume { width: 56px; }
+      #mini-player .transport { gap: 2px; padding: 2px; }
+    }
+    @media (max-width: 460px) {
+      #mini-player #mini-prev, #mini-player #mini-volume, #mini-player #mini-mute { display: none; }
+      #mini-player .volume { display: none; }
+      #mini-player .volume { padding-left: 4px; }
+      #mini-player .meta { min-width: 50px; }
+      #mini-player #mini-seek { left: 26px; right: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mini-player, #mini-player *, #mini-reveal { transition: none !important; }
+      #mini-player .art, #mini-player::before { animation: none !important; }
+    }
+
+    .dock-shell {
+      position: fixed;
+      z-index: 20;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--dock-w);
+      transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .dock-shell.closed {
+      transform: translate(calc(var(--dock-w) * -1), -50%);
+    }
+
+    .dock-toggle {
+      --flare: 12px;
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 50px;
+      padding: 0;
+      border: 0;
+      border-radius: 0 12px 12px 0;
+      background: var(--panel);
+      color: var(--icon);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dock-toggle::before,
+    .dock-toggle::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: var(--flare);
+      height: var(--flare);
+      pointer-events: none;
+    }
+
+    .dock-toggle::before {
+      top: calc(var(--flare) * -1);
+      background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - .5px), var(--panel) var(--flare));
+    }
+
+    .dock-toggle::after {
+      bottom: calc(var(--flare) * -1);
+      background: radial-gradient(circle at 100% 100%, transparent calc(var(--flare) - .5px), var(--panel) var(--flare));
+    }
+
+    .dock-toggle:hover {
+      color: var(--icon-hover);
+    }
+
+    .dock-toggle:focus,
+    .dock-toggle:focus-visible {
+      outline: none;
+    }
+
+    .dock-toggle iconify-icon {
+      font-size: 16px;
+      display: block;
+      transition: transform .28s ease;
+    }
+
+    .dock-shell.closed .dock-toggle iconify-icon {
+      transform: rotate(180deg);
+    }
+
+    .dock {
+      --flare: 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      overflow: visible;
+      background: var(--panel);
+      border-radius: 0 18px 18px 0;
+    }
+
+    .dock::before,
+    .dock::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: var(--flare);
+      height: var(--flare);
+      pointer-events: none;
+    }
+
+    .dock::before {
+      top: calc(var(--flare) * -1);
+      background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - .5px), var(--panel) var(--flare));
+    }
+
+    .dock::after {
+      bottom: calc(var(--flare) * -1);
+      background: radial-gradient(circle at 100% 100%, transparent calc(var(--flare) - .5px), var(--panel) var(--flare));
+    }
+
+    .dock-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dock-bottom {
+      margin-top: 4px;
+    }
+
+    .dock-link {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--icon);
+      cursor: pointer;
+      transition: background-color .18s ease, color .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dock-link iconify-icon {
+      font-size: 19px;
+      display: block;
+    }
+
+    .dock-link:hover {
+      color: var(--icon-hover);
+      background: var(--hover-bg);
+    }
+
+    .dock-link:focus,
+    .dock-link:focus-visible {
+      outline: none;
+    }
+
+    .dock-link.active {
+      color: var(--active);
+      background: var(--active-bg);
+    }
+
+    .dock-link::after {
+      content: attr(aria-label);
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      z-index: 30;
+      transform: translate(3px, -50%);
+      padding: 6px 10px;
+      border: 1px solid var(--tip-border);
+      border-radius: 10px;
+      background: var(--tip-bg);
+      color: var(--text);
+      font-size: 11px;
+      line-height: 1;
+      white-space: nowrap;
+      text-transform: lowercase;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .14s ease, transform .14s ease;
+    }
+
+    .dock-link:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+    }
+
+    @media (max-width: 620px) {
+      :root {
+        --dock-w: 40px;
+      }
+
+      .dock-link {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+      }
+
+      .dock-link::after {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <main class="stage"><iframe class="browser" id="browser" src="/home.html" title="Xylora proxy browser"></iframe></main>
+    <iframe class="music-frame" id="music-frame" title="Music" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+    <div id="mini-player" aria-label="Mini player">
+      <div class="art" id="mini-art"></div>
+      <div class="meta"><span id="mini-title"></span><small id="mini-artist"></small></div>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="mini-lyric" id="mini-lyric" aria-label="Current lyric"></div>
+      <div class="transport">
+        <button id="mini-prev" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="3" height="14" rx="1.5"/><path d="M18.2 6.3v11.4a1.3 1.3 0 0 1-2 1.1l-8.4-5.7a1.3 1.3 0 0 1 0-2.2l8.4-5.7a1.3 1.3 0 0 1 2 1.1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        <button id="mini-toggle" title="Play or pause" aria-label="Play or pause"></button>
+        <button id="mini-next" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.5" y="5" width="3" height="14" rx="1.5"/><path d="M5.8 6.3v11.4a1.3 1.3 0 0 0 2 1.1l8.4-5.7a1.3 1.3 0 0 0 0-2.2L7.8 5.2a1.3 1.3 0 0 0-2 1.1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+      </div>
+      <input id="mini-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <div class="volume"><button id="mini-mute" title="Mute" aria-label="Mute"></button><input id="mini-volume" type="range" min="0" max="100" value="80" aria-label="Volume"></div>
+      <div class="tools">
+        <button id="mini-pop" title="Open floating player" aria-label="Open floating player"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M16 2.45c0-.8-.65-1.45-1.45-1.45H1.45C.65 1 0 1.65 0 2.45v11.1C0 14.35.65 15 1.45 15h5.557v-1.5H1.5v-11h13V7H16V2.45z"/><path d="M15.25 9.007a.75.75 0 0 1 .75.75v4.493a.75.75 0 0 1-.75.75H9.325a.75.75 0 0 1-.75-.75V9.757a.75.75 0 0 1 .75-.75h5.925z"/></svg></button>
+        <button id="mini-hide" type="button" aria-label="Hide mini player" aria-expanded="true" title="Hide mini player"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.47 10.53a.75.75 0 0 0 1.06 0L8 6.06l4.47 4.47a.75.75 0 1 0 1.06-1.06l-5-5a.75.75 0 0 0-1.06 0l-5 5a.75.75 0 0 0 0 1.06z"/></svg></button>
+      </div>
+    </div>
+    <button id="mini-reveal" type="button" aria-label="Show mini player" aria-expanded="false" title="Show mini player"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.47 5.47a.75.75 0 0 1 1.06 0L8 9.94l4.47-4.47a.75.75 0 1 1 1.06 1.06l-5 5a.75.75 0 0 1-1.06 0l-5-5a.75.75 0 0 1 0-1.06z"/></svg></button>
+    <div class="dock-shell" id="dock-shell">
+      <aside class="dock" aria-label="Xylora navigation">
+        <div class="dock-group main-links">
+          <button class="dock-link active" type="button" data-page="/home.html" aria-label="Home" title="Home"><iconify-icon icon="fluent:home-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="/study.html" aria-label="Study" title="Study"><iconify-icon icon="fluent:games-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="/apps.html" aria-label="Apps" title="Apps"><iconify-icon icon="fluent:grid-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="browser" aria-label="Browser" title="Browser"><iconify-icon icon="fluent:globe-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="/cloud.html" aria-label="Cloud study" title="Cloud study"><iconify-icon icon="fluent:cloud-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="/spotify.html" aria-label="Music" title="Music"><iconify-icon icon="fluent:music-note-2-24-filled"></iconify-icon></button>
+          <button class="dock-link" type="button" data-page="/ai.html" aria-label="AI chat" title="AI chat"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C10.7 7.3 7.3 10.7 2 12c5.3 1.3 8.7 4.7 10 10 1.3-5.3 4.7-8.7 10-10C16.7 10.7 13.3 7.3 12 2Z"/></svg></button>
+          <button class="dock-link" type="button" data-page="/chat.html" aria-label="Chat" title="Chat"><iconify-icon icon="fluent:chat-24-filled"></iconify-icon></button>
+        </div>
+        <div class="dock-group dock-bottom">
+          <button class="dock-link" type="button" data-page="/settings.html" aria-label="Settings" title="Settings"><iconify-icon icon="fluent:settings-24-filled"></iconify-icon></button>
+        </div>
+      </aside>
+      <button class="dock-toggle" id="dock-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><iconify-icon icon="fluent:chevron-left-24-filled"></iconify-icon></button>
+    </div>
+  </div>
+  <script>
+    const browserFrame = document.getElementById('browser');
+    const links = [...document.querySelectorAll('.dock-link[data-page]')];
+    const shell = document.getElementById('dock-shell');
+    const dock = shell.querySelector('.dock');
+    const toggle = document.getElementById('dock-toggle');
+    const musicFrame = document.getElementById('music-frame');
+    const miniPlayer = document.getElementById('mini-player');
+    const miniHide = document.getElementById('mini-hide');
+    const miniReveal = document.getElementById('mini-reveal');
+    let pipOpen = false;
+    let miniTimer = 0;
+    let miniSeeking = false;
+    let miniSeekTrack = null;
+    let miniVolumeBeforeMute = .8;
+    let lastPage = '/home.html';
+    let protectedContent = false;
+    let pendingNavigation = false;
+
+    function updateLyricWords(element, text, current, active, parts) {
+      if (!element) return;
+      const lineOnly = element.classList.contains('line-only');
+      const words = lineOnly ? [text]
+        : parts || text.trim().split(/\s+/).filter(Boolean).map((w,i)=>i?' '+w:w);
+      const key = JSON.stringify([text,words]);
+      if (element.dataset.value !== key) {
+        element.dataset.value = key;
+        const fragment = document.createDocumentFragment();
+        words.forEach((word, index) => {
+          const match = /^(\s*)(.*?)(\s*)$/.exec(word);
+          if (match[1]) fragment.append(match[1]);
+          const span = document.createElement('span');
+          span.className = 'mini-word';
+          span.textContent = match[2];
+          fragment.appendChild(span);
+          if (match[3]) fragment.append(match[3]);
+        });
+        element.replaceChildren(fragment);
+        element.classList.remove('mini-text-in');
+        void element.offsetWidth;
+        element.classList.add('mini-text-in');
+      }
+      element.querySelectorAll('.mini-word').forEach((word, index) => {
+        word.classList.toggle('wd', current >= 0 && (lineOnly || index <= current));
+        word.classList.toggle('current', !lineOnly && active && index === current);
+      });
+    }
+
+    function browserPath() {
+      const mode = localStorage.getItem('uv');
+      return mode === 'true' ? '/uv/browse.html' : mode === 'normal' ? '/browse.html' : '/sjv2/browse.html';
+    }
+
+    function setActive(path, refresh = false) {
+      let current;
+
+      try {
+        current = new URL(path, location.href).pathname;
+      } catch (e) {
+        current = path;
+      }
+      window.xyloraAds?.setPage(current, protectedContent || musicFrame.classList.contains('full'), refresh);
+
+      links.forEach(link => {
+        const target = link.dataset.page;
+        const active = (target === '/spotify.html' && musicFrame.classList.contains('full'))
+          || target === current
+          || (target === 'browser' && ['/browse.html', '/uv/browse.html', '/sjv2/browse.html'].includes(current))
+          || (target === '/apps.html' && current.startsWith('/apps/') && current !== '/apps/geforce.html')
+          || (target === '/cloud.html' && current === '/apps/geforce.html');
+
+        link.classList.toggle('active', active);
+
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    function syncActive(refresh = false) {
+      if (musicFrame.classList.contains('full')) {
+        setActive('/spotify.html');
+        return;
+      }
+      try {
+        const path = browserFrame.contentWindow.location.pathname;
+        if (path === '/spotify.html') {
+          showMusic(true);
+          browserFrame.src = lastPage;
+          return;
+        }
+        lastPage = path;
+        setActive(path, refresh);
+      } catch (e) {
+        setActive('', refresh);
+      }
+    }
+
+    function navigate(page) {
+      const path = page === 'browser' ? browserPath() : page;
+      if (path === '/spotify.html') {
+        showMusic(true);
+        return;
+      }
+      musicFrame.classList.remove('full');
+      protectedContent = false;
+      lastPage = path;
+      pendingNavigation = true;
+      browserFrame.src = path;
+      setActive(path);
+    }
+
+    function musicApi() {
+      try { return musicFrame.contentWindow.xyloraPlayer; }
+      catch (error) { return null; }
+    }
+
+    async function popOutMusic() {
+      if (pipOpen || musicFrame.dataset.started !== '1' || !window.documentPictureInPicture) return;
+      try {
+        const popup = await window.documentPictureInPicture.requestWindow({ width: 360, height: 520 });
+        pipOpen = true;
+        musicFrame.contentWindow.xyloraPip(popup);
+      } catch (error) {
+        console.warn('Unable to open the floating music player:', error);
+      }
+    }
+
+    function showMusic(full) {
+      if (!musicFrame.getAttribute('src') || musicFrame.getAttribute('src') === 'about:blank') {
+        musicFrame.src = '/spotify.html?v=113';
+      }
+      musicFrame.classList.toggle('full', full);
+      if (full && pipOpen) {
+        try { musicFrame.contentWindow.xyloraClosePip(); } catch (error) { console.warn('Unable to close floating player:', error); }
+      }
+      syncActive();
+      updateMiniPlayer();
+    }
+
+    function updateMiniPlayer() {
+      if (!miniTimer) return;
+      const player = musicApi();
+      const state = player?.state?.();
+      if (state) musicFrame.dataset.started = '1';
+      const visible = !!state && musicFrame.dataset.started === '1' && !musicFrame.classList.contains('full');
+      miniPlayer.classList.toggle('show', visible);
+      miniPlayer.classList.toggle('playing', !!state?.playing);
+      if (!visible) return;
+      function updateText(element, text) {
+        if (element.textContent === text) return;
+        element.textContent = text;
+        element.classList.remove('mini-text-in');
+        void element.offsetWidth;
+        element.classList.add('mini-text-in');
+      }
+      updateText(document.getElementById('mini-title'), state.title || '');
+      updateText(document.getElementById('mini-artist'), state.artist || '');
+      const lyric = document.getElementById('mini-lyric');
+      const lyricKey = state.lyric?.trim()
+        || (state.lyricLoading ? 'Loading lyrics…' : '');
+      lyric.classList.toggle('line-only', !!state.lyric && !state.lyricWordTimed && (state.lyricWord ?? -1) >= 0);
+      updateLyricWords(lyric, lyricKey, state.lyricWord ?? -1, state.lyricWordActive, state.lyricParts);
+      lyric.title = state.lyric || '';
+      const art = document.getElementById('mini-art');
+      const sources = [...new Set(state.imgs || [])].filter(source => typeof source === 'string' && source);
+      const trackId = String(state.id ?? '');
+      const artKey = `${trackId}|${sources.join('|')}`;
+      if (artKey !== miniPlayer.dataset.artKey) {
+        if (miniSeeking && trackId !== String(miniSeekTrack)) miniSeeking = false;
+        miniPlayer.dataset.track = trackId;
+        miniPlayer.dataset.artKey = artKey;
+        const loadArt = index => {
+          if (index >= sources.length) return;
+          const image = new Image();
+          image.alt = '';
+          image.onload = () => {
+            if (miniPlayer.dataset.track !== trackId || miniPlayer.dataset.artKey !== artKey) return;
+            image.className = 'on';
+            art.replaceChildren(image);
+          };
+          image.onerror = () => {
+            if (miniPlayer.dataset.track === trackId && miniPlayer.dataset.artKey === artKey) loadArt(index + 1);
+          };
+          image.src = sources[index];
+        };
+        art.replaceChildren();
+        loadArt(0);
+      }
+      const playButton = document.getElementById('mini-toggle');
+      const isPlaying = Boolean(state.playing);
+      playButton.classList.toggle('is-playing', isPlaying);
+      playButton.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+      playButton.title = isPlaying ? 'Pause' : 'Play';
+      if (playButton.dataset.playing !== String(isPlaying)) {
+        playButton.dataset.playing = String(isPlaying);
+        playButton.innerHTML = isPlaying
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.8"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.8"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.9v12.2a1.4 1.4 0 0 0 2.1 1.2l9.3-6.1a1.4 1.4 0 0 0 0-2.4L10.1 4.7A1.4 1.4 0 0 0 8 5.9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      }
+      const seek = document.getElementById('mini-seek');
+      if (!miniSeeking) seek.value = Math.round(Math.max(0, Math.min(1, Number(state.pos) || 0)) * Number(seek.max));
+      const volume = document.getElementById('mini-volume');
+      volume.value = Math.round(Math.max(0, Math.min(1, Number(state.vol) || 0)) * Number(volume.max));
+      for (const id of ['mini-seek', 'mini-volume']) {
+        const range = document.getElementById(id);
+        range.style.setProperty('--progress', `${100 * (range.value - range.min) / (range.max - range.min)}%`);
+      }
+      const mute = document.getElementById('mini-mute');
+      if (mute.dataset.muted !== String(state.vol === 0)) mute.dataset.muted = String(state.vol === 0), mute.innerHTML = state.vol === 0
+        ? '<svg viewBox="0 0 16 16"><path d="M13.86 5.47a.75.75 0 0 0-1.061 0l-1.47 1.47-1.47-1.47A.75.75 0 0 0 8.8 6.53L10.269 8l-1.47 1.47a.75.75 0 1 0 1.06 1.06l1.47-1.47 1.47 1.47a.75.75 0 0 0 1.06-1.06L12.39 8l1.47-1.47a.75.75 0 0 0 0-1.06z"/><path d="M10.116 1.5A.75.75 0 0 0 8.991.85l-6.925 4a3.642 3.642 0 0 0-1.33 4.967 3.639 3.639 0 0 0 1.33 1.332l6.925 4a.75.75 0 0 0 1.125-.649z"/></svg>'
+        : '<svg viewBox="0 0 16 16"><path d="M9.741.85a.75.75 0 0 1 .375.65v13a.75.75 0 0 1-1.125.65l-6.925-4a3.642 3.642 0 0 1-1.33-4.967 3.639 3.639 0 0 1 1.33-1.332l6.925-4a.75.75 0 0 1 .75 0zm-6.924 5.3a2.139 2.139 0 0 0 0 3.7l5.8 3.35V2.8zm8.683 4.29A2.75 2.75 0 0 0 11.5 5.56z"/><path d="M11.5 13.614a5.752 5.752 0 0 0 0-11.228v1.55a4.252 4.252 0 0 1 0 8.127z"/></svg>';
+      mute.setAttribute('aria-label', state.vol === 0 ? 'Unmute' : 'Mute');
+    }
+
+    document.getElementById('mini-toggle').addEventListener('click', () => musicApi()?.toggle());
+    document.getElementById('mini-next').addEventListener('click', () => musicApi()?.next());
+    document.getElementById('mini-prev').addEventListener('click', () => musicApi()?.prev());
+    miniPlayer.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      button.classList.remove('clicked');
+      void button.offsetWidth;
+      button.classList.add('clicked');
+      button.addEventListener('animationend', () => button.classList.remove('clicked'), { once: true });
+    }));
+    const miniSeek = document.getElementById('mini-seek');
+    miniSeek.addEventListener('pointerdown', () => {
+      miniSeeking = true;
+      miniSeekTrack = musicApi()?.state?.()?.id;
+    });
+    miniSeek.addEventListener('input', () => {
+      miniSeek.style.setProperty('--progress', `${100 * (miniSeek.value - miniSeek.min) / (miniSeek.max - miniSeek.min)}%`);
+    });
+    miniSeek.addEventListener('change', event => {
+      const player = musicApi();
+      if (miniSeekTrack == null || player?.state?.()?.id === miniSeekTrack) player?.seek(+event.target.value / 1000);
+      miniSeeking = false;
+      miniSeekTrack = null;
+    });
+    miniSeek.addEventListener('pointerup', () => {
+      setTimeout(() => { if (miniSeeking) { miniSeeking = false; updateMiniPlayer(); } miniSeekTrack = null; }, 0);
+    });
+    miniSeek.addEventListener('pointercancel', () => { miniSeeking = false; miniSeekTrack = null; updateMiniPlayer(); });
+    document.getElementById('mini-volume').addEventListener('input', event => {
+      event.target.style.setProperty('--progress', `${100 * (event.target.value - event.target.min) / (event.target.max - event.target.min)}%`);
+      musicApi()?.vol(+event.target.value / 100);
+    });
+    document.getElementById('mini-mute').addEventListener('click', () => {
+      const player = musicApi(), state = player?.state?.();
+      if (!state) return;
+      if (state.vol > 0) {
+        miniVolumeBeforeMute = state.vol;
+        player.vol(0);
+      } else player.vol(miniVolumeBeforeMute || .8);
+      updateMiniPlayer();
+    });
+    document.getElementById('mini-pop').addEventListener('click', popOutMusic);
+    function setMiniHidden(hidden) {
+      miniPlayer.classList.toggle('hidden', hidden);
+      miniHide.setAttribute('aria-expanded', String(!hidden));
+      miniHide.setAttribute('aria-label', hidden ? 'Show mini player' : 'Hide mini player');
+      miniHide.title = hidden ? 'Show mini player' : 'Hide mini player';
+      miniReveal.setAttribute('aria-expanded', String(!hidden));
+      miniReveal.setAttribute('aria-label', hidden ? 'Show mini player' : 'Hide mini player');
+      miniReveal.title = hidden ? 'Show mini player' : 'Hide mini player';
+      try { localStorage.setItem('xyloraMiniHidden', String(hidden)); } catch (error) {}
+    }
+    miniHide.addEventListener('click', () => setMiniHidden(true));
+    miniReveal.addEventListener('click', () => {
+      setMiniHidden(false);
+      miniReveal.classList.add('clicked');
+      setTimeout(() => miniReveal.classList.remove('clicked'), 180);
+    });
+    try {
+      if (localStorage.getItem('xyloraMiniHidden') === 'true') {
+        setMiniHidden(true);
+      }
+    } catch (error) {}
+    if (!window.documentPictureInPicture) document.getElementById('mini-pop').hidden = true;
+    miniTimer = window.setInterval(updateMiniPlayer, 150);
+
+    links.forEach(link => {
+      link.addEventListener('click', () => navigate(link.dataset.page));
+    });
+
+    browserFrame.addEventListener('load', () => {
+      protectedContent = false;
+      syncActive(!pendingNavigation);
+      pendingNavigation = false;
+      try {
+        browserFrame.contentWindow.addEventListener('pagehide', () => {
+          window.xyloraAds?.setPage('', true);
+        }, { once: true });
+      } catch (error) {
+        console.warn('Unable to monitor embedded page navigation:', error);
+      }
+    });
+
+    window.addEventListener('message', event => {
+      if (event.origin !== location.origin) return;
+      if (event.source === musicFrame.contentWindow) {
+        const type = event.data?.type;
+        if (type === 'xylora:music-started') musicFrame.dataset.started = '1';
+        else if (type === 'xylora:music-lyric') updateMiniPlayer();
+        else if (type === 'xylora:music-pop') popOutMusic();
+        else if (type === 'xylora:music-pip-closed') pipOpen = false;
+        else if (type === 'xylora:music-expand') showMusic(true);
+        else if (type === 'xylora:music-close') {
+          pipOpen = false;
+          musicFrame.dataset.started = '0';
+          musicFrame.classList.remove('full');
+          musicFrame.removeAttribute('src');
+          miniPlayer.classList.remove('show');
+          syncActive();
+        }
+        updateMiniPlayer();
+        return;
+      }
+      if (event.source !== browserFrame.contentWindow) return;
+
+      if (event.data?.type === 'xylora:ad-free-changed') {
+        window.xyloraAds?.refreshAdFree();
+        return;
+      }
+
+      if (event.data?.type === 'xylora:content-mode') {
+        protectedContent = Boolean(event.data.active);
+        window.xyloraAds?.setProtected(protectedContent || musicFrame.classList.contains('full'));
+        return;
+      }
+
+      if (event.data?.type === 'xylora:navigate' && typeof event.data.value === 'string') {
+        const value = event.data.value.trim();
+        if (!value) return;
+
+        if (value.startsWith('/') && !value.startsWith('//')) {
+          navigate(value);
+        } else {
+          const path = browserPath();
+          musicFrame.classList.remove('full');
+          lastPage = path;
+          browserFrame.src = `${path}#${encodeURIComponent(value)}`;
+          setActive(path);
+        }
+      }
+    });
+
+    function setDock(open) {
+      shell.classList.toggle('closed', !open);
+      dock.inert = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+
+      try {
+        localStorage.setItem('xyloraDock', open ? 'open' : 'closed');
+      } catch (e) {}
+    }
+
+    toggle.addEventListener('click', () => {
+      setDock(shell.classList.contains('closed'));
+    });
+
+    try {
+      if (localStorage.getItem('xyloraDock') === 'closed') setDock(false);
+    } catch (e) {}
+
+    setActive('/home.html');
+  </script>
+</body>
+</html>

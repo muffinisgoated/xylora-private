@@ -1,0 +1,4 @@
+# One domain per line. Lines starting with # are ignored.
+# Example:
+# coolmathgames.com
+# now.gg

@@ -1,0 +1,25 @@
+Community animation source: KosmX/emotes, commit 8bd9af6a1313e059cac94ab7b76fa401d0fe9ab1.
+Wave, Clap, Point, Facepalm and Cry are converted from the Emotecraft assets.
+Caramel, Club Dance, Kick Dance, Backflip and Potion Dance are converted from
+caramell_dance.json, club_penguin_dance.json, kazotsky_kick.json, backflip.json
+and roblox_potion_dance.json at the same pinned commit.
+Source: https://github.com/KosmX/emotes/tree/8bd9af6a1313e059cac94ab7b76fa401d0fe9ab1/emotesAssets/src/main/resources/assets/emotecraft/emotes
+License: GNU GPL version 3. The original animation JSON and license are included.
+Conversion: tools/convert-emotes.cjs in /home/ubuntu/XyloraEmotes.
+The converter samples independent source axes and easing curves at 60 Hz, then
+uses linear interpolation between those samples. No music assets are included.
+Looped dance intros are trimmed to the source returnTick. Whole-body transforms
+use the root channel rather than overwriting torso transforms. Format versions
+1/2 use torso for the whole player; version 3 separates body and torso.
+Native ZYX rotations are retargeted to RP Engine XYZ rotations, with the model
+coordinate flip applied only to local bones. Whole-player translation is
+converted from blocks to pixels; local translation is already in pixels.
+The procedural Groove, Shuffle, Sway and Pulse have been removed. All community
+motions now come from the included licensed source files. Custom PAL bone
+hierarchies, bending, armour, cape and music tracks are not supported.
+
+Roll source: toxicity188/BetterModel, commit 768b099396e85ce29bc398f3c64496a1bb1f7592.
+Roll is retained as a licensed compatibility asset but is not offered by the
+wheel: RP Engine flattens its hierarchy instead of keeping its head/arms attached.
+Source: https://github.com/toxicity188/BetterModel/blob/768b099396e85ce29bc398f3c64496a1bb1f7592/core/src/main/resources/steve.bbmodel
+License: MIT, included as LICENSE-bettermodel.txt.

@@ -1,0 +1,9 @@
+name: XyloraVisuals
+version: 1.0.0
+main: wtf.xylora.visuals.XyloraVisuals
+api-version: '26.3'
+softdepend: [RPEngine, XyloraEmotes]
+commands:
+  visuals:
+    description: Turn the built-in Xylora block textures on or off.
+    usage: /visuals [on|off]

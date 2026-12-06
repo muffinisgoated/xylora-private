@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XYLORA - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #070c0a;
+            user-select: none;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url("/images/themes/totoro-background.png") center/cover no-repeat;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.28);
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            gap: 4px;
+            transform: translateY(-2vh);
+        }
+
+        .socials {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            z-index: 999;
+        }
+
+        .socials a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(95, 174, 135, 0.2);
+            color: #e8f2ee;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.15s ease;
+        }
+
+        .socials a:hover {
+            background: rgba(95, 174, 135, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .socials i {
+            font-size: 14px;
+        }
+
+        .online {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(95, 174, 135, 0.2);
+            color: #e8f2ee;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            transition: 0.15s ease;
+        }
+
+        .online:hover {
+            background: rgba(95, 174, 135, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .online span {
+            color: #5fae87;
+            font-size: 13px;
+        }
+
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .logo {
+            color: #eef5f0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            font-size: clamp(36px, 5vw, 48px);
+            font-weight: 500;
+            letter-spacing: 0.025em;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+        }
+
+        .logo span:last-child {
+            color: #69c892;
+            text-shadow: 0 0 22px rgba(105, 200, 146, 0.2);
+        }
+
+        .mini-search {
+            /* same width as the app row: 5 cards of 82px plus 4 gaps */
+            box-sizing: border-box;
+            width: min(calc(5 * 82px + 4 * clamp(8px, 2vw, 20px)), calc(100vw - 96px));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+            padding: 4px 8px 4px 16px;
+            border: 1px solid rgba(143, 205, 169, 0.23);
+            border-radius: 999px;
+            background: rgba(20, 54, 39, 0.28);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+            transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .mini-search:focus-within {
+            border-color: rgba(122, 195, 155, 0.58);
+            background: rgba(20, 54, 39, 0.42);
+            box-shadow: 0 0 0 3px rgba(122, 195, 155, 0.12);
+        }
+
+        .mini-search > i {
+            color: #8bc7a3;
+            font-size: 15px;
+        }
+
+        .mini-search input {
+            width: 100%;
+            min-width: 0;
+            padding: 7px 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #eef5f0;
+            font: 500 14px "Segoe UI", Arial, sans-serif;
+            user-select: text;
+        }
+
+        .mini-search input::placeholder {
+            color: rgba(220, 237, 226, 0.66);
+        }
+
+        .mini-search button {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #8bc7a3;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .mini-search button:hover {
+            background: rgba(122, 195, 155, 0.16);
+            transform: translateX(1px);
+        }
+
+        .home-apps {
+            width: min(520px, calc(100vw - 80px));
+            display: flex;
+            justify-content: center;
+            gap: clamp(8px, 2vw, 20px);
+            margin-top: 24px;
+        }
+
+        .app-card {
+            min-width: 0;
+            width: 82px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 2px;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: rgba(238, 245, 240, 0.86);
+            font: 500 11px "Segoe UI", Arial, sans-serif;
+            cursor: pointer;
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+
+        .app-card:hover,
+        .app-card:focus-visible {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .app-card:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .app-card-icon {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 13px;
+        }
+
+        .app-card-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.18s ease;
+        }
+
+        .app-card:hover .app-card-icon img {
+            transform: scale(1.08);
+        }
+
+        .app-icon-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            background: rgba(20, 54, 39, 0.5);
+            color: #eef5f0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .app-card-icon.is-fallback img {
+            display: none;
+        }
+
+        .app-card-icon.is-fallback .app-icon-fallback {
+            display: grid;
+        }
+
+        .app-icon-netflix {
+            background: rgba(229, 9, 20, 0.18);
+            color: #f6121d;
+        }
+
+        .app-icon-cinecat {
+            background: rgba(111, 92, 207, 0.3);
+        }
+
+        .app-icon-nowgg {
+            background: rgba(246, 64, 162, 0.2);
+            color: #ff6bc2;
+        }
+
+        .app-icon-pluto {
+            background: rgba(236, 234, 21, 0.17);
+            color: #f0ed2c;
+        }
+
+        .app-card-name {
+            overflow: hidden;
+            width: 100%;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            .wrap {
+                padding: 0 12px;
+                transform: none;
+            }
+
+            .home-apps {
+                width: min(100%, 360px);
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 18px;
+            }
+
+            .app-card {
+                width: 64px;
+                font-size: 10px;
+            }
+
+            .app-card-icon {
+                width: 42px;
+                height: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/storage/js/new.js?v=3"></script>
+    <div class="online">
+    online users: <span id="online-count">0</span>
+    </div>
+    <div class="wrap">
+        <div class="logo"><span>xyl</span><span>ora</span></div>
+        <form class="mini-search" id="homeSearch">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="homeUrl" type="text" placeholder="Search or enter a URL..." autocomplete="off" spellcheck="false" aria-label="Search or enter a URL">
+            <button type="submit" aria-label="Go"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        <div class="home-apps" aria-label="Quick launch apps">
+            <button class="app-card" type="button" data-url="/apps/geforce.html" aria-label="Open NVIDIA GeForce NOW">
+                <span class="app-card-icon"><span class="app-icon-fallback" aria-hidden="true">G</span><img src="/images/apps/geforce-favicon.ico" alt=""></span>
+                <span class="app-card-name">GeForce NOW</span>
+            </button>
+            <button class="app-card" type="button" data-url="/apps/netflix.html" aria-label="Open Netflix">
+                <span class="app-card-icon"><span class="app-icon-fallback app-icon-netflix" aria-hidden="true">N</span><img src="/images/apps/netflix-favicon.ico" alt=""></span>
+                <span class="app-card-name">Netflix</span>
+            </button>
+            <button class="app-card" type="button" data-url="/apps/pluto.html" aria-label="Open Pluto TV">
+                <span class="app-card-icon"><span class="app-icon-fallback app-icon-pluto" aria-hidden="true">P</span><img src="/images/apps/pluto-favicon.ico" alt=""></span>
+                <span class="app-card-name">Pluto TV</span>
+            </button>
+            <button class="app-card" type="button" data-url="https://pstream.cfd/" aria-label="Open P-Stream">
+                <span class="app-card-icon"><span class="app-icon-fallback app-icon-cinecat" aria-hidden="true">P</span><img src="/images/apps/pstream-favicon.ico?v=1" alt=""></span>
+                <span class="app-card-name">P-Stream</span>
+            </button>
+            <button class="app-card" type="button" data-url="/apps/g26.html?v=28" aria-label="Open Minecraft 26.3">
+                <span class="app-card-icon"><img src="/images/apps/minecraft-263.png?v=1" alt=""></span>
+                <span class="app-card-name">Minecraft</span>
+            </button>
+        </div>
+    </div>
+    <div class="socials">
+        <a href="credits.html">
+            <i class="fa-solid fa-heart"></i>
+            <span>credits</span>
+        </a>
+        <a href="https://discord.gg/3CDcBgQ6p6" target="_blank">
+            <i class="fa-brands fa-discord"></i>
+            <span>discord</span>
+        </a>
+        <a href="https://tiktok.com/@xyloranetwork" target="_blank">
+            <i class="fa-brands fa-tiktok"></i>
+            <span>tiktok</span>
+        </a>
+    </div>
+    <script>
+        const homeSearch = document.getElementById("homeSearch");
+        const homeUrl = document.getElementById("homeUrl");
+
+        function launchHomeTarget(value) {
+            const target = value.trim();
+            if (!target) return;
+
+            if (window.parent !== window) {
+                window.parent.postMessage(
+                    { type: "xylora:navigate", value: target },
+                    window.location.origin
+                );
+                return;
+            }
+
+            if (target.startsWith("/") && !target.startsWith("//")) {
+                window.location.href = target;
+                return;
+            }
+
+            const engine = localStorage.getItem("uv");
+            const browseSource = engine === "true"
+                ? "/uv/browse.html"
+                : engine === "sjv2"
+                    ? "/sjv2/browse.html"
+                    : "/browse.html";
+            window.location.href = `${browseSource}#${encodeURIComponent(target)}`;
+        }
+
+        homeSearch.addEventListener("submit", event => {
+            event.preventDefault();
+            launchHomeTarget(homeUrl.value);
+        });
+
+        document.querySelectorAll(".app-card").forEach(card => {
+            card.addEventListener("click", () => launchHomeTarget(card.dataset.url));
+        });
+
+        document.querySelectorAll(".app-card-icon img").forEach(image => {
+            image.addEventListener("error", () => {
+                image.parentElement.classList.add("is-fallback");
+            }, { once: true });
+        });
+
+        window.addEventListener("message", (event) => {
+        if (!event.data || event.data.type !== "online-users") return;
+
+        const el = document.getElementById("online-count");
+        if (el) el.textContent = event.data.count;
+        });
+    </script>
+    <canvas id="stars"></canvas>
+    <script>
+        const canvas = document.getElementById('stars'),
+        ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth,
+        h = canvas.height = window.innerHeight;
+
+        const stars = Array.from({length:200}, () => ({
+        x: Math.random()*w, y: Math.random()*h,
+        r: Math.random()*1.2+0.3,
+        vx: (Math.random()-0.5)*0.15,
+        vy: (Math.random()-0.5)*0.15,
+        o: Math.random()*0.8+0.2
+        }));
+
+        function animateStars() {
+        ctx.clearRect(0,0,w,h);
+        stars.forEach(s => {
+            s.x+=s.vx; s.y+=s.vy;
+            if(s.x<0||s.x>w) s.vx*=-1;
+            if(s.y<0||s.y>h) s.vy*=-1;
+            ctx.beginPath();
+            ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+            ctx.fillStyle = `rgba(95,174,135, ${s.o + Math.sin(Date.now()/1000 + s.x)*0.1})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        });
+
+        animateStars();
+    </script>
+   <script src="/storage/js/site-ads.js?v=2"></script>
+</body>
+</html>

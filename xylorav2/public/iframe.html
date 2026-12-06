@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cloud study</title>
+  <script src="/astra/sdk/astra-sdk.js"></script>
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    #study {
+      position: fixed;
+      inset: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="study"></div>
+  <script>
+    const req = window.fetch.bind(window);
+    const lesson = new URLSearchParams(location.search).get("lesson");
+    const mount = document.getElementById("study");
+    let astra = null;
+
+    async function getjson(url, options) {
+      const res = await req(url, options);
+      const text = await res.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (err) {
+        throw new Error("request failed");
+      }
+      if (!res.ok) throw new Error(data.error || "request failed");
+      return data;
+    }
+
+    let tries = 0;
+    const maxTries = 4;
+
+    async function start() {
+      if (!lesson) return;
+      const session = await getjson("/api/cloud/studies/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lesson }),
+      });
+      const mine = new Astra({ mount: "#study" });
+      astra = mine;
+      let ready = false;
+      mine.on("ready", function () { ready = true; tries = 0; });
+      // Astra machines sometimes fail right after launch; tokens are single-use, so retry with a fresh session.
+      mine.on("error", function () {
+        if (ready || astra !== mine || ++tries >= maxTries) return;
+        setTimeout(function () {
+          if (astra !== mine) return;
+          try { mine.end && mine.end().catch(function () {}); } catch (e) {}
+          mount.replaceChildren();
+          const note = document.createElement("div");
+          note.style.cssText = "height:100%;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:500 15px system-ui,sans-serif";
+          note.textContent = "Machine busy, retrying (" + (tries + 1) + "/" + maxTries + ")…";
+          mount.append(note);
+          setTimeout(function () {
+            mount.replaceChildren();
+            start().catch(fail);
+          }, 4000 * tries);
+        }, 1500);
+      });
+      await mine.play(session);
+    }
+
+    function embed() {
+      const frame = document.createElement("iframe");
+      frame.src = "/astra/embed/xylora/" + encodeURIComponent(lesson);
+      frame.allow = "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock; keyboard-map";
+      frame.allowFullscreen = true;
+      frame.style.cssText = "width:100%;height:100%;border:0;display:block;background:#000";
+      mount.replaceChildren(frame);
+    }
+
+    function fail(err) {
+      if (err && err.message === "android_unsupported") return embed();
+      if (mount.childElementCount) return;
+      mount.style.cssText += ";display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:500 15px system-ui,sans-serif";
+      mount.textContent = (err && err.message) || "Cloud study is unavailable right now.";
+    }
+
+    window.addEventListener("message", function (e) {
+      if (e.origin !== location.origin) return;
+      if (!e.data || e.data.type !== "end" || !astra) return;
+      astra.end().catch(function () {});
+    });
+
+    start().catch(fail);
+  </script>
+</body>
+</html>
